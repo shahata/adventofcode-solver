@@ -5,3 +5,7 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 1
+    ignore:
+      # Wallaby 1.0.503 only works with vitest <= 3.0.x
+      - dependency-name: "vitest"
+        versions: [">=3.1.0"]
