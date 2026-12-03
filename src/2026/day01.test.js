@@ -4,7 +4,7 @@ import readInput from "../utils/read-input.js";
 
 let input = readInput(import.meta.url);
 
-describe.only("day01 2026", () => {
+describe("day01 2026", () => {
   describe("part1", () => {
     test("it should work for part 1 examples", () => {
       expect(

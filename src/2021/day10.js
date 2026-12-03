@@ -1,5 +1,5 @@
 function clean(line) {
-  for (let len = 0; line.length !== len; ) {
+  for (let len = 0; line.length !== len;) {
     len = line.length;
     line = line.replaceAll(/\(\)|\[\]|\{\}|<>/g, "");
   }
