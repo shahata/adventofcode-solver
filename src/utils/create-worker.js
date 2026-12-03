@@ -103,7 +103,7 @@ export async function run(year) {
   await runWorker(session, year);
 }
 
-console.log = (...args) => {
+/** @type {any} */ (console).log = (...args) => {
   let str = args.map(x => `${x}`).join(" ");
   let element = document.createElement("span");
   element.innerHTML = str;

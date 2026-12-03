@@ -96,7 +96,7 @@ self.onmessage = async e => {
   await solveAll(e.data.session, e.data.year, e.data.day);
   self.postMessage({ type: "done" });
 };
-console.log = (...args) => {
+/** @type {any} */ (console).log = (...args) => {
   let str = args.map(x => `${x}`).join(" ");
   self.postMessage({ type: "log", log: str });
 };
