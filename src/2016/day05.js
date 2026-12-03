@@ -1,4 +1,4 @@
-import md5 from "../utils/md5.js";
+import { md5Prefix } from "../utils/md5.js";
 
 export function day(input) {
   let hash,
@@ -9,13 +9,13 @@ export function day(input) {
   while (count < 8) {
     do {
       index++;
-      hash = md5(input + index);
-    } while (!hash.startsWith("00000"));
+      hash = md5Prefix(input + index);
+    } while (hash > 0xfff); // starts with 00000
 
-    let i = +hash[5];
-    password1 += hash[5];
-    if (i >= 0 && i <= 7 && !password2[i]) {
-      password2[i] = hash[6];
+    let i = hash >> 8;
+    password1 += i.toString(16);
+    if (i <= 7 && !password2[i]) {
+      password2[i] = ((hash >> 4) & 15).toString(16);
       count++;
     }
   }

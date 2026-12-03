@@ -18,7 +18,6 @@ export let imports = {
   ...skypack("combinatorial-generators"),
   ...skypack("chart.js"),
   ...skypack("@graph-algorithm/minimum-cut"),
-  ...unpkg("node-forge", "/dist/forge.min.js"),
   ...unpkg("es-module-shims"),
 };
 

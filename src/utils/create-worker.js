@@ -5,7 +5,7 @@ class WorkerShim {
     let blob = URL.createObjectURL(
       new Blob(
         [
-          `self.window = self;`, // hack so that node-forge & es-module-shims will work in the worker
+          `self.window = self;`, // hack so that es-module-shims will work in the worker
           `importScripts('${imports["es-module-shims"]}');`,
           `importShim.addImportMap(${JSON.stringify(options.importMap)});`,
           `self['workerShimUrl'] = '${url}';`,
@@ -36,12 +36,7 @@ function runWorker(session, year, day = 1) {
     let worker = /** @type {Worker} */ (
       new WorkerShim(u("../utils/worker.js"), {
         type: "module",
-        importMap: {
-          imports: {
-            ...imports,
-            "node:crypto": u("../utils/crypto-polyfill.js"),
-          },
-        },
+        importMap: { imports },
       })
     );
     worker.onmessage = e => {

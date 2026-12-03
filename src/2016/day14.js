@@ -30,18 +30,10 @@ function generateKeys(input, hashFn) {
   return keys;
 }
 
-function md5times(str, count) {
-  while (count > 0) {
-    str = md5(str);
-    count--;
-  }
-  return str;
-}
-
 export function part1(input) {
-  return generateKeys(input, x => md5times(x, 1)).pop();
+  return generateKeys(input, x => md5(x)).pop();
 }
 
 export function part2(input) {
-  return generateKeys(input, x => md5times(x, 2017)).pop();
+  return generateKeys(input, x => md5(x, 2017)).pop();
 }
