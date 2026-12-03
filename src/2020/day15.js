@@ -1,13 +1,15 @@
 export function part1(input, count = 2020) {
   let start = input.split(",").map(Number);
-  let map = new Map(start.map((x, i) => [x, i]));
+  // last[x] is the turn (1 based) in which x was last spoken, 0 if never
+  let last = new Uint32Array(Math.max(count, ...start) + 1);
+  start.forEach((x, i) => (last[x] = i + 1));
 
   let curr;
   let next = 0;
   for (let i = start.length; i < count; i++) {
     curr = next;
-    next = map.has(curr) ? i - map.get(curr) : 0;
-    map.set(curr, i);
+    next = last[curr] ? i + 1 - last[curr] : 0;
+    last[curr] = i + 1;
   }
   return curr;
 }
