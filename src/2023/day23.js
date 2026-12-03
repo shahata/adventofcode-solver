@@ -1,71 +1,72 @@
-function findTeleports(map) {
-  let teleports = {};
+const slopes = { ">": [1, 0], "<": [-1, 0], "v": [0, 1], "^": [0, -1] };
+const directions = Object.values(slopes);
+
+function getNeighbors(map, x, y) {
+  let moves = slopes[map[y][x]] ? [slopes[map[y][x]]] : directions;
+  return moves
+    .map(([dx, dy]) => [x + dx, y + dy])
+    .filter(([x, y]) => map[y]?.[x] && map[y][x] !== "#");
+}
+
+// compress the map to a graph of junctions connected by corridors
+function toGraph(map) {
+  let ids = new Map();
+  let nodes = [];
+  let key = (x, y) => y * map[0].length + x;
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[0].length; x++) {
       if (map[y][x] === "#") continue;
-      let neighbors = getNeighbors(map, { x, y });
-      if (neighbors.length === 2) continue;
-      neighbors.forEach(n => {
-        let neighbors;
-        let curr = n;
-        let prev = { x, y };
-        let steps = -1;
-        do {
-          neighbors = getNeighbors(map, curr, [`${prev.x},${prev.y}`]);
-          steps++;
-          prev = curr;
-          curr = neighbors[0];
-        } while (neighbors.length === 1);
-        if (steps > 0) teleports[`${n.x},${n.y}`] = { dest: prev, steps };
-      });
+      let edge = y === 0 || y === map.length - 1;
+      let exits = directions.filter(
+        ([dx, dy]) => map[y + dy]?.[x + dx] && map[y + dy][x + dx] !== "#",
+      );
+      if (edge || exits.length > 2) {
+        ids.set(key(x, y), nodes.length);
+        nodes.push({ x, y, edges: [] });
+      }
     }
   }
-  return teleports;
-}
-
-function getNeighbors(map, { x, y, steps = 0 }, visited = [], teleports = {}) {
-  let neighbors = [
-    { x: x + 1, y, steps: steps + 1 },
-    { x: x - 1, y, steps: steps + 1 },
-    { x, y: y + 1, steps: steps + 1 },
-    { x, y: y - 1, steps: steps + 1 },
-  ];
-  if (map[y][x] === ">") neighbors = [neighbors[0]];
-  if (map[y][x] === "<") neighbors = [neighbors[1]];
-  if (map[y][x] === "v") neighbors = [neighbors[2]];
-  if (map[y][x] === "^") neighbors = [neighbors[3]];
-  neighbors = neighbors.map(n => {
-    let { dest, steps } = teleports[`${n.x},${n.y}`] || {};
-    return dest ? { ...dest, steps: n.steps + steps } : n;
-  });
-  return neighbors.filter(
-    n =>
-      map[n.y]?.[n.x] &&
-      map[n.y][n.x] !== "#" &&
-      !visited.includes(`${n.x},${n.y}`),
-  );
-}
-
-function solve(map, teleports, start, end) {
-  let best = 0;
-  let path = [];
-  let stack = [start];
-  while (stack.length > 0) {
-    let next = stack.pop();
-    path.splice(next.len, Infinity, `${next.x},${next.y}`);
-    if (next.x === end.x && next.y === end.y) best = Math.max(best, next.steps);
-    let neighbors = getNeighbors(map, next, path, teleports);
-    neighbors.forEach(n => stack.push({ ...n, len: path.length }));
+  for (let node of nodes) {
+    for (let [x, y] of getNeighbors(map, node.x, node.y)) {
+      let prev = [node.x, node.y];
+      let steps = 1;
+      while (x !== undefined && !ids.has(key(x, y))) {
+        let next = getNeighbors(map, x, y).filter(
+          ([nx, ny]) => nx !== prev[0] || ny !== prev[1],
+        );
+        prev = [x, y];
+        [x, y] = next[0] ?? [];
+        steps++;
+      }
+      if (x !== undefined) node.edges.push({ to: ids.get(key(x, y)), steps });
+    }
   }
-  return best;
+  return nodes;
 }
 
 export function part1(input) {
   let map = input.split("\n").map(line => line.split(""));
-  let teleports = findTeleports(map);
-  let start = { x: 1, y: 0, steps: 0, len: 0 };
-  let end = { x: map.length - 2, y: map.length - 1 };
-  return solve(map, teleports, start, end);
+  let nodes = toGraph(map);
+  let end = nodes.length - 1;
+  // the only way to the end is through the junction leading to it
+  let last = nodes.findIndex(node => node.edges.some(e => e.to === end));
+  let visited = new Uint8Array(nodes.length);
+  let best = 0;
+  function walk(current, steps) {
+    if (current === end) {
+      best = Math.max(best, steps);
+      return;
+    }
+    visited[current] = 1;
+    for (let edge of nodes[current].edges) {
+      if (visited[edge.to]) continue;
+      if (current === last && edge.to !== end) continue;
+      walk(edge.to, steps + edge.steps);
+    }
+    visited[current] = 0;
+  }
+  walk(0, 0);
+  return best;
 }
 
 export function part2(input) {

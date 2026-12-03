@@ -1,108 +1,108 @@
-function getNeighbors(map, { x, y }) {
-  return [
-    map[y][x - 1],
-    map[y][x + 1],
-    map[y - 1] && map[y - 1][x],
-    map[y + 1] && map[y + 1][x],
-  ].filter(x => x);
-}
+const directions = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+];
 
-function calcMemoKey(points, keys) {
-  return [
-    points.map(p => `(${p.x},${p.y})`).join(","),
-    keys.sort().join(""),
-  ].join(":");
-}
-
-function blockDeadEnds(map, current, visited = []) {
-  visited.push(current);
-  let neighbors = getNeighbors(map, current).filter(p => p && p.c !== "#");
-  let filtered = neighbors.filter(p => !visited.includes(p));
-  let blocked = filtered.filter(p => blockDeadEnds(map, p, visited));
-  if (
-    filtered.length + 1 === neighbors.length &&
-    blocked.length === filtered.length &&
-    current.c === "."
-  ) {
-    current.c = "#";
-    return true;
-  }
-}
-
-function findNextKeys(map, point, keys) {
-  let nextKeys = [];
-  let queue = [{ point, distance: 0 }];
-  let visited = new Set();
-  while (queue.length) {
-    let next = queue.shift();
-    visited.add(next.point);
-    getNeighbors(map, next.point)
-      .filter(p => p && p.c !== "#" && !visited.has(p))
-      .filter(p => !p.c.match(/[A-Z]/) || keys.includes(p.c.toLowerCase()))
-      .forEach(p => {
-        if (p.c.match(/[a-z]/) && !keys.includes(p.c)) {
-          nextKeys.push({ key: p.c, point: p, distance: next.distance + 1 });
-        } else {
-          queue.push({ point: p, distance: next.distance + 1 });
-        }
-      });
-  }
-  return nextKeys;
-}
-
-function minimumDistance(map, points, keys = [], memo = {}) {
-  let memoKey = calcMemoKey(points, keys);
-  if (!memo[memoKey]) {
-    let nextKeysPerPoint = points.map(point => findNextKeys(map, point, keys));
-    if (nextKeysPerPoint.reduce((sum, x) => sum + x.length, 0) === 0) {
-      memo[memoKey] = 0;
-    } else {
-      let distances = nextKeysPerPoint.map((nextKeys, i) => {
-        let distances = nextKeys.map(x => {
-          let nextPoints = points.map((p, j) => (i === j ? x.point : p));
-          return (
-            x.distance +
-            minimumDistance(map, nextPoints, keys.concat([x.key]), memo)
-          );
-        });
-        return Math.min(...distances);
-      });
-      memo[memoKey] = Math.min(...distances);
+// compress the map to a graph of entrances, keys and doors, where each edge
+// is the shortest way between two of them without passing through a third
+function toGraph(map) {
+  let nodes = [];
+  let ids = new Map();
+  for (let y = 0; y < map.length; y++) {
+    for (let x = 0; x < map[y].length; x++) {
+      let c = map[y][x];
+      if (c === "#" || c === ".") continue;
+      let bit = c === "@" ? 0 : 1 << (c.toLowerCase().charCodeAt(0) - 97);
+      ids.set(y * map[0].length + x, nodes.length);
+      let [key, door] = [/[a-z]/.test(c), /[A-Z]/.test(c)];
+      nodes.push({ x, y, bit, key, door, edges: [] });
     }
   }
-  return memo[memoKey];
+  for (let node of nodes) {
+    let visited = new Set([node.y * map[0].length + node.x]);
+    let queue = [[node.x, node.y, 0]];
+    for (let [x, y, distance] of queue) {
+      for (let [dx, dy] of directions) {
+        let position = (y + dy) * map[0].length + x + dx;
+        if (map[y + dy]?.[x + dx] === undefined) continue;
+        if (map[y + dy][x + dx] === "#" || visited.has(position)) continue;
+        visited.add(position);
+        if (ids.has(position)) {
+          node.edges.push({ to: ids.get(position), distance: distance + 1 });
+        } else queue.push([x + dx, y + dy, distance + 1]);
+      }
+    }
+  }
+  return nodes;
+}
+
+// distance to each key that can be reached without picking up another key
+function findNextKeys(nodes, from, keys) {
+  let distances = new Array(nodes.length).fill(Infinity);
+  let done = new Array(nodes.length).fill(false);
+  let nextKeys = [];
+  distances[from] = 0;
+  for (;;) {
+    let current = -1;
+    for (let i = 0; i < nodes.length; i++) {
+      if (!done[i] && (current === -1 || distances[i] < distances[current])) {
+        current = i;
+      }
+    }
+    if (current === -1 || distances[current] === Infinity) return nextKeys;
+    done[current] = true;
+    let node = nodes[current];
+    if (node.key && !(keys & node.bit)) {
+      nextKeys.push({ to: current, distance: distances[current] });
+    } else if (!node.door || keys & node.bit) {
+      for (let { to, distance } of node.edges) {
+        distances[to] = Math.min(distances[to], distances[current] + distance);
+      }
+    }
+  }
+}
+
+function minimumDistance(nodes, points, keys = 0, memo = new Map()) {
+  let memoKey = `${points},${keys}`;
+  let result = memo.get(memoKey);
+  if (result === undefined) {
+    result = Infinity;
+    points.forEach((point, i) => {
+      for (let { to, distance } of findNextKeys(nodes, point, keys)) {
+        let nextPoints = points.with(i, to);
+        let nextKeys = keys | nodes[to].bit;
+        let rest = minimumDistance(nodes, nextPoints, nextKeys, memo);
+        result = Math.min(result, distance + rest);
+      }
+    });
+    if (result === Infinity) result = 0;
+    memo.set(memoKey, result);
+  }
+  return result;
+}
+
+function solve(map) {
+  let nodes = toGraph(map);
+  let entrances = nodes.flatMap((node, i) => (node.bit === 0 ? [i] : []));
+  return minimumDistance(nodes, entrances);
 }
 
 function mutate(map) {
-  let line = map.find(line => line.find(p => p.c === "@"));
-  let current = line.find(p => p.c === "@");
-  let currents = [
-    map[current.y + 1][current.x + 1],
-    map[current.y + 1][current.x - 1],
-    map[current.y - 1][current.x + 1],
-    map[current.y - 1][current.x - 1],
-  ];
-  getNeighbors(map, current).forEach(p => (p.c = "#"));
-  currents.forEach(p => (p.c = "."));
-  map[current.y][current.x].c = "#";
-  return currents;
+  let y = map.findIndex(line => line.includes("@"));
+  let x = map[y].indexOf("@");
+  map[y - 1].splice(x - 1, 3, "@", "#", "@");
+  map[y].splice(x - 1, 3, "#", "#", "#");
+  map[y + 1].splice(x - 1, 3, "@", "#", "@");
 }
 
 export function part1(input) {
-  let map = input
-    .split("\n")
-    .map((line, y) => line.split("").map((c, x) => ({ c, x, y })));
-  let line = map.find(line => line.find(p => p.c === "@"));
-  let current = line.find(p => p.c === "@");
-  blockDeadEnds(map, current);
-  return minimumDistance(map, [current]);
+  return solve(input.split("\n").map(line => line.split("")));
 }
 
 export function part2(input) {
-  let map = input
-    .split("\n")
-    .map((line, y) => line.split("").map((c, x) => ({ c, x, y })));
-  let currents = mutate(map);
-  currents.forEach(point => blockDeadEnds(map, point));
-  return minimumDistance(map, currents);
+  let map = input.split("\n").map(line => line.split(""));
+  mutate(map);
+  return solve(map);
 }

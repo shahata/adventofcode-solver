@@ -3,32 +3,47 @@ function solve(input, steps, infinite) {
   let start;
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[0].length; x++) {
-      if (map[y][x] === "S") {
-        start = { x, y, steps: 0 };
-      }
+      if (map[y][x] === "S") start = { x, y };
     }
   }
   let t = [];
-  let visited = new Map([[`${start.x},${start.y}`, start]]);
-  let max = steps > 5000 ? map.length * 2 + (steps % map.length) : steps;
-  for (let i = 1; i <= max; i++) {
-    let next = new Map();
-    for (let { x, y } of visited.values()) {
-      let neighbors = [
-        { x: x - 1, y },
-        { x: x + 1, y },
-        { x, y: y - 1 },
-        { x, y: y + 1 },
-      ].filter(n => {
-        return infinite
-          ? map.at(n.y % map.length).at(n.x % map[0].length) !== "#"
-          : map[n.y]?.[n.x] && map[n.y][n.x] !== "#";
-      });
-      neighbors.forEach(n => next.set(`${n.x},${n.y}`, n));
+  let height = map.length;
+  let width = map[0].length;
+  let max = steps > 5000 ? height * 2 + (steps % height) : steps;
+  let isOpen = (x, y) => {
+    if (infinite) {
+      x = ((x % width) + width) % width;
+      y = ((y % height) + height) % height;
     }
-    visited = next;
-    if (i === steps) return visited.size;
-    if (i % map.length === steps % map.length) t.push(visited.size);
+    return map[y]?.[x] !== undefined && map[y][x] !== "#";
+  };
+
+  // a plot reached after d steps can be reached again every 2 steps after
+  // that, so it is enough to count how many plots are first reached per step
+  let size = 2 * max + 1;
+  let seen = new Uint8Array(size * size);
+  let index = (x, y) => (y - start.y + max) * size + (x - start.x + max);
+  seen[index(start.x, start.y)] = 1;
+  let reachable = [1, 0];
+  let frontier = [[start.x, start.y]];
+  for (let i = 1; i <= max; i++) {
+    let next = [];
+    for (let [x, y] of frontier) {
+      for (let [nx, ny] of [
+        [x - 1, y],
+        [x + 1, y],
+        [x, y - 1],
+        [x, y + 1],
+      ]) {
+        if (seen[index(nx, ny)] || !isOpen(nx, ny)) continue;
+        seen[index(nx, ny)] = 1;
+        next.push([nx, ny]);
+      }
+    }
+    frontier = next;
+    reachable[i % 2] += frontier.length;
+    if (i === steps) return reachable[i % 2];
+    if (i % height === steps % height) t.push(reachable[i % 2]);
   }
 
   // 1. 0^2*a + 0*b + c = t[0]

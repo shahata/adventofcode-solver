@@ -1,77 +1,74 @@
-import { powerSet } from "combinatorial-generators";
-
-function split(all) {
-  let selected = [...powerSet(all)].slice(1);
-  let options = [];
-  for (let i = 0; i < selected.length; i++) {
-    let j = selected.findIndex(
-      x =>
-        selected[i].length + x.length === all.length &&
-        new Set(selected[i].concat(x)).size === all.length,
-    );
-    options.push([selected[i], selected[j]]);
-    selected.splice(j, 1);
+function distances(valves, from) {
+  let result = { [from]: 0 };
+  let queue = [from];
+  for (let id of queue) {
+    for (let next of valves[id].destination) {
+      if (result[next] === undefined) {
+        result[next] = result[id] + 1;
+        queue.push(next);
+      }
+    }
   }
-  return options;
-}
-
-function distance(valves, from, to) {
-  let queue = [{ id: from, steps: 0 }];
-  let visited = new Set(`${from},0`);
-  while (queue.length > 0) {
-    let current = queue.shift();
-    if (current.id === to) return current.steps;
-    let neighbors = valves[current.id].destination
-      .map(id => ({ id, steps: current.steps + 1 }))
-      .filter(x => !visited.has(`${x.id},${x.steps}`));
-    neighbors.forEach(x => visited.add(`${x.id},${x.steps}`));
-    queue.push(...neighbors);
-  }
+  return result;
 }
 
 function parse(input) {
-  let valves = input
-    .split("\n")
-    .map(line => {
-      let [, id, rate, destination] = line.match(
-        /^Valve ([^\s]+) has flow rate=(\d+); tunnels? leads? to valves? (.+)$/,
-      );
-      return { id, rate: +rate, destination: destination.split(", ") };
-    })
-    .reduce((obj, valve) => ({ ...obj, [valve.id]: valve }), {});
-  Object.values(valves).forEach(valve => {
-    valve.paths = Object.values(valves)
-      .filter(({ id, rate }) => id !== valve.id && rate > 0)
-      .map(({ id }) => ({ id, distance: distance(valves, valve.id, id) }));
+  let valves = {};
+  input.split("\n").forEach(line => {
+    let [, id, rate, destination] = line.match(
+      /^Valve ([^\s]+) has flow rate=(\d+); tunnels? leads? to valves? (.+)$/,
+    );
+    valves[id] = { id, rate: +rate, destination: destination.split(", ") };
   });
-  return valves;
+  let useful = Object.values(valves).filter(valve => valve.rate > 0);
+  let start = distances(valves, "AA");
+  return {
+    rates: useful.map(valve => valve.rate),
+    fromStart: useful.map(valve => start[valve.id]),
+    between: useful.map(a => {
+      let d = distances(valves, a.id);
+      return useful.map(b => d[b.id]);
+    }),
+  };
 }
 
-function best(valves, current, open, time) {
-  if (time === 0) return 0;
-  let results = valves[current].paths
-    .filter(({ id, distance }) => !open.has(id) && time > distance)
-    .map(({ id, distance }) => {
-      let remaining = time - distance - 1;
-      let pressure = valves[id].rate * remaining;
-      return pressure + best(valves, id, new Set(open).add(id), remaining);
-    });
-  return Math.max(0, ...results);
+// best[mask] is the most pressure released by opening exactly the valves in mask
+function bestPerSet({ rates, fromStart, between }, time) {
+  let best = new Int32Array(1 << rates.length);
+  function visit(current, open, remaining, pressure) {
+    if (pressure > best[open]) best[open] = pressure;
+    for (let next = 0; next < rates.length; next++) {
+      if (open & (1 << next)) continue;
+      let left = remaining - between[current][next] - 1;
+      if (left <= 0) continue;
+      visit(next, open | (1 << next), left, pressure + rates[next] * left);
+    }
+  }
+  for (let first = 0; first < rates.length; first++) {
+    let left = time - fromStart[first] - 1;
+    if (left > 0) visit(first, 1 << first, left, rates[first] * left);
+  }
+  return best;
 }
 
 export function part1(input) {
-  let valves = parse(input);
-  return best(valves, "AA", new Set(), 30);
+  return Math.max(...bestPerSet(parse(input), 30));
 }
 
 export function part2(input) {
-  let valves = parse(input);
-  let all = Object.keys(valves).filter(id => valves[id].rate > 0);
-  let results = split(all).map(([human, elephant]) => {
-    return (
-      best(valves, "AA", new Set(human), 26) +
-      best(valves, "AA", new Set(elephant), 26)
-    );
-  });
-  return Math.max(...results);
+  let best = bestPerSet(parse(input), 26);
+  // make best[mask] the most pressure using any subset of the valves in mask
+  for (let bit = 1; bit < best.length; bit <<= 1) {
+    for (let mask = 0; mask < best.length; mask++) {
+      if (mask & bit && best[mask ^ bit] > best[mask]) {
+        best[mask] = best[mask ^ bit];
+      }
+    }
+  }
+  let all = best.length - 1;
+  let max = 0;
+  for (let human = 0; human < best.length; human++) {
+    max = Math.max(max, best[human] + best[all ^ human]);
+  }
+  return max;
 }
