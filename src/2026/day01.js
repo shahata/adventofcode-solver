@@ -1,4 +1,4 @@
-function sortedByCommnality(input) {
+function sortedByCommonality(input) {
   let nums = input.split("\n").map(Number);
   let commonality = new Map();
   for (let num of nums) {
@@ -8,14 +8,15 @@ function sortedByCommnality(input) {
     (a, b) => commonality.get(b) - commonality.get(a),
   );
 }
+
 export function part1(input) {
-  return sortedByCommnality(input)
+  return sortedByCommonality(input)
     .slice(0, 3)
     .reduce((a, b) => a * b, 1);
 }
 
 export function part2(input) {
-  return sortedByCommnality(input)
+  return sortedByCommonality(input)
     .slice(-3)
     .reduce((a, b) => a * b, 1);
 }
