@@ -12,15 +12,12 @@ export function divisors(x) {
   return result;
 }
 
-//lcm = a*b/gcd(a,b)
+// lcm = a / gcd(a, b) * b (dividing first keeps the numbers small)
 export function lcm(numbers) {
-  return numbers.reduce((a, b) => {
-    let m = a * b;
-    while (b) {
-      let t = b;
-      b = a % b;
-      a = t;
-    }
-    return m / a;
-  });
+  return numbers.reduce((a, b) => (a / gcd(a, b)) * b);
+}
+
+function gcd(a, b) {
+  while (b) [a, b] = [b, a % b];
+  return a;
 }

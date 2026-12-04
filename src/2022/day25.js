@@ -11,15 +11,14 @@ export function part1(input) {
     sum += result;
   }
 
-  let arr = sum.toString(5).split("");
+  // like converting to base 5, only that a digit of 3 or 4 is written as
+  // -2 or -1 and makes up for it by adding one to the next digit
   let answer = [];
-  for (let i = arr.length - 1; i >= 0; i--) {
-    if (+arr[i] < 3) answer.unshift(arr[i]);
-    else {
-      let next = +arr[i] - 5;
-      answer.unshift(next === -2 ? "=" : next === -1 ? "-" : `${next}`);
-      arr[i - 1] = `${+arr[i - 1] + 1}`;
-    }
+  while (sum > 0) {
+    let digit = sum % 5;
+    if (digit > 2) digit -= 5;
+    answer.unshift(digit === -2 ? "=" : digit === -1 ? "-" : `${digit}`);
+    sum = (sum - digit) / 5;
   }
   return answer.join("");
 }

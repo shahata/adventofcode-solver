@@ -1,16 +1,14 @@
 export function part1(input) {
   let lines = input.split("\n");
   let numbers = lines.map(line => {
-    let first = +line.match(/[0-9]/g).at(0);
-    let last = +line.match(/[0-9]/g).at(-1);
-    return first * 10 + last;
+    let digits = line.match(/[0-9]/g);
+    return +digits.at(0) * 10 + +digits.at(-1);
   });
   return numbers.reduce((a, b) => a + b, 0);
 }
 
 export function part2(input) {
-  let letters = [
-    "zero",
+  let words = [
     "one",
     "two",
     "three",
@@ -21,14 +19,15 @@ export function part2(input) {
     "eight",
     "nine",
   ];
-  let regex = new RegExp(`(?=(?<digit>[0-9]|${letters.join("|")}))`, "g");
+  let toNumber = digit =>
+    words.includes(digit) ? words.indexOf(digit) + 1 : +digit;
+  // spelled digits may overlap ("oneight" is 1 and then 8), a lookahead
+  // matches at every position without consuming the letters
+  let regex = new RegExp(`(?=(?<digit>[0-9]|${words.join("|")}))`, "g");
   let lines = input.split("\n");
   let numbers = lines.map(line => {
-    let first = [...line.matchAll(regex)].at(0).groups.digit;
-    let last = [...line.matchAll(regex)].at(-1).groups.digit;
-    let a = Number.isNaN(+first) ? letters.indexOf(first) : +first;
-    let b = Number.isNaN(+last) ? letters.indexOf(last) : +last;
-    return a * 10 + b;
+    let digits = [...line.matchAll(regex)].map(match => match.groups.digit);
+    return toNumber(digits.at(0)) * 10 + toNumber(digits.at(-1));
   });
   return numbers.reduce((a, b) => a + b, 0);
 }

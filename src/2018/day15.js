@@ -1,63 +1,72 @@
 const pos = ({ x, y }) => `${x},${y}`;
 const count = (units, type) => units.filter(u => u.type === type).length;
+const readingOrder = (a, b) => a.y - b.y || a.x - b.x;
+// the four adjacent squares, in reading order
+const adjacent = ({ x, y }) => [
+  { x, y: y - 1 },
+  { x: x - 1, y },
+  { x: x + 1, y },
+  { x, y: y + 1 },
+];
 
-function attackIfPossible(map, units, unit) {
-  const inRange = u => Math.abs(u.x - unit.x) + Math.abs(u.y - unit.y) === 1;
-  let attack = units
+function attackIfPossible(units, unit) {
+  let inRange = u => Math.abs(u.x - unit.x) + Math.abs(u.y - unit.y) === 1;
+  let target = units
     .filter(u => u.type !== unit.type && inRange(u))
-    .sort((a, b) => a.hit - b.hit || a.y - b.y || a.x - b.x)
+    .sort((a, b) => a.hp - b.hp || readingOrder(a, b))
     .shift();
-  if (attack) {
-    attack.hit -= unit.attack;
-    if (attack.hit <= 0) {
-      units.splice(units.indexOf(attack), 1);
+  if (target) {
+    target.hp -= unit.attack;
+    if (target.hp <= 0) {
+      units.splice(units.indexOf(target), 1);
     }
   }
-  return !!attack;
+  return !!target;
 }
 
-function neighbors(map, units, next, type, forbidden) {
-  let result = [
-    { x: next.x, y: next.y - 1 },
-    { x: next.x - 1, y: next.y },
-    { x: next.x + 1, y: next.y },
-    { x: next.x, y: next.y + 1 },
-  ]
-    .filter(p => map[p.y] && map[p.y][p.x] === "." && !forbidden.has(pos(p)))
+function neighbors(map, next, forbidden) {
+  let result = adjacent(next)
+    .filter(p => map[p.y]?.[p.x] === "." && !forbidden.has(pos(p)))
     .map(p => ({ ...p, move: next.move || p, length: next.length + 1 }));
   result.forEach(n => forbidden.add(pos(n)));
   return result;
 }
 
 function moveIfPossible(map, units, unit) {
+  let enemies = units.filter(u => u.type !== unit.type);
+  let inRange = new Set(enemies.flatMap(adjacent).map(pos));
   let solutionLength = Infinity;
   let solutions = [];
   let queue = [{ x: unit.x, y: unit.y, length: 0 }];
-  let forbidden = new Set(units.filter(u => u.type === unit.type).map(pos));
+  let forbidden = new Set(units.map(pos));
+  // breadth first search from the unit. squares are expanded in reading order,
+  // so the first path that reaches a square is also the one whose first step
+  // is first in reading order - we keep that first step in `move`
   while (queue.length > 0 && queue[0].length <= solutionLength) {
     let next = queue.shift();
-    if (units.find(u => pos(u) === pos(next) && u.type !== unit.type)) {
+    if (inRange.has(pos(next))) {
       solutions.push(next);
       solutionLength = next.length;
     }
-    queue.push(...neighbors(map, units, next, unit.type, forbidden));
+    queue.push(...neighbors(map, next, forbidden));
   }
   if (solutions.length > 0) {
-    solutions.sort((a, b) => a.y - b.y || a.x - b.x);
+    solutions.sort(readingOrder);
     Object.assign(unit, solutions.shift().move);
   }
 }
 
-function turn(map, units) {
-  units.sort((a, b) => a.y - b.y || a.x - b.x);
+// returns false if combat ended before all units took their turn
+function round(map, units) {
+  units.sort(readingOrder);
   for (let i = 0; i < units.length; i++) {
     if (count(units, "E") === 0 || count(units, "G") === 0) {
       return false;
     }
     let unit = units[i];
-    if (!attackIfPossible(map, units, unit)) {
+    if (!attackIfPossible(units, unit)) {
       moveIfPossible(map, units, unit);
-      attackIfPossible(map, units, unit);
+      attackIfPossible(units, unit);
     }
     i = units.indexOf(unit); //in case something was removed
   }
@@ -65,36 +74,39 @@ function turn(map, units) {
 }
 
 function fight(input, elfBoost = 0) {
-  let i = 0;
+  let rounds = 0;
   let units = [];
   let map = input.replace(/[EG]/g, ".").split("\n");
   input.split("\n").forEach((row, y) =>
     row.split("").forEach((cell, x) => {
       if (cell === "E") {
-        units.push({ type: "E", hit: 200, attack: 3 + elfBoost, x, y });
+        units.push({ type: "E", hp: 200, attack: 3 + elfBoost, x, y });
       } else if (cell === "G") {
-        units.push({ type: "G", hit: 200, attack: 3, x, y });
+        units.push({ type: "G", hp: 200, attack: 3, x, y });
       }
     }),
   );
-  while (turn(map, units)) {
-    i++;
+  while (round(map, units)) {
+    rounds++;
   }
-  return { i, units };
+  return { rounds, units };
+}
+
+function outcome({ rounds, units }) {
+  return rounds * units.reduce((sum, u) => sum + u.hp, 0);
 }
 
 export function part1(input) {
-  let { i, units } = fight(input);
-  return i * units.reduce((sum, u) => sum + u.hit, 0);
+  return outcome(fight(input));
 }
 
 export function part2(input) {
   let elfCount = input.match(/E/g).length;
   let elfBoost = 1;
-  let i, units;
+  let result;
   do {
-    ({ i, units } = fight(input, elfBoost));
+    result = fight(input, elfBoost);
     elfBoost++;
-  } while (elfCount !== count(units, "E"));
-  return i * units.reduce((sum, u) => sum + u.hit, 0);
+  } while (elfCount !== count(result.units, "E"));
+  return outcome(result);
 }

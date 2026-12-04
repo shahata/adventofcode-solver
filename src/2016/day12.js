@@ -1,10 +1,14 @@
+// x is either an integer or the name of a register
+function value(state, x) {
+  return x in state ? state[x] : +x;
+}
+
 const ops = {
-  cpy: (src, register) => state =>
-    (state[register] = src.match(/^\d+$/) ? +src : state[src]),
+  cpy: (src, register) => state => (state[register] = value(state, src)),
   inc: register => state => state[register]++,
   dec: register => state => state[register]--,
-  jnz: (register, distance) => state =>
-    (state.index += state[register] === 0 ? 0 : +distance - 1),
+  jnz: (src, distance) => state =>
+    (state.index += value(state, src) === 0 ? 0 : +distance - 1),
 };
 
 function toReducer(str) {

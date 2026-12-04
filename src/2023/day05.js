@@ -10,6 +10,7 @@ function parse(input) {
   return { seeds, maps };
 }
 
+// every line of a map is [destination start, source start, length]
 function translate(map, seed) {
   let next = map.find(x => seed >= x[1] && seed < x[1] + x[2]);
   return { seed: next ? next[0] + (seed - next[1]) : seed, next };
@@ -29,12 +30,19 @@ export function part2(input) {
   for (let i = 0; i < seeds.length; i += 2) {
     seeds2.push({ start: seeds[i], length: seeds[i + 1] });
   }
+  // there are too many seeds to translate one by one, instead we translate
+  // whole ranges, splitting a range wherever the translation changes
   for (let map of maps) {
     seeds2 = seeds2.flatMap(range => {
       let result = [];
       while (range.length > 0) {
         let { seed, next } = translate(map, range.start);
-        let remaining = next ? next[2] - (range.start - next[1]) : Infinity;
+        // how many numbers from here on are translated the same way: up to
+        // the end of this mapped range, or up to the start of the next one
+        let starts = map.map(x => x[1]).filter(x => x > range.start);
+        let remaining = next
+          ? next[2] - (range.start - next[1])
+          : Math.min(...starts) - range.start;
         let length = Math.min(range.length, remaining);
         result.push({ start: seed, length });
         range.start += length;

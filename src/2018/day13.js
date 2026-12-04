@@ -14,10 +14,13 @@ const onMove = {
   "v": c => c.y++,
 };
 
+// moves all carts one step, returns the carts that crashed in order of crash
 function tick(map, carts) {
   let collisions = [];
   carts.sort((a, b) => a.y - b.y || a.x - b.x);
   carts.forEach(cart => {
+    // a cart that was hit earlier in this tick is gone before its turn comes
+    if (collisions.includes(cart)) return;
     onMove[cart.direction](cart);
     if (map[cart.y][cart.x] === "/") {
       cart.direction = onSlash[cart.direction];
@@ -27,7 +30,10 @@ function tick(map, carts) {
       cart.direction = onTurn[cart.nextTurn][cart.direction];
       cart.nextTurn = nextTurn[cart.nextTurn];
     }
-    let other = carts.find(x => x !== cart && position(x) === position(cart));
+    let other = carts.find(
+      x =>
+        x !== cart && !collisions.includes(x) && position(x) === position(cart),
+    );
     if (other) {
       collisions.push(cart, other);
     }
@@ -61,7 +67,7 @@ export function part2(input) {
   let { map, carts } = parse(input);
   while (carts.length > 1) {
     let collisions = tick(map, carts);
-    collisions.forEach(cart => carts.splice(carts.indexOf(cart), 1));
+    carts = carts.filter(cart => !collisions.includes(cart));
   }
   return position(carts[0]);
 }

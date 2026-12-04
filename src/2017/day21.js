@@ -1,4 +1,6 @@
 const pattern = [".#.", "..#", "###"];
+// the 8 ways to rotate and flip a 2x2 and a 3x3 pattern, as the order in which
+// to read its pixels (numbered row by row, starting at 1)
 const permutations2 = [
   [1, 2, 3, 4],
   [3, 4, 1, 2],
@@ -17,7 +19,7 @@ const permutations3 = [
   [9, 8, 7, 6, 5, 4, 3, 2, 1],
   [3, 2, 1, 6, 5, 4, 9, 8, 7],
   [9, 6, 3, 8, 5, 2, 7, 4, 1],
-  [3, 6, 9, 2, 5, 8, 1, 7, 4],
+  [3, 6, 9, 2, 5, 8, 1, 4, 7],
 ];
 
 function permute(str) {
@@ -31,6 +33,7 @@ function permute(str) {
   });
 }
 
+// maps every rotation and flip of a rule's input pattern to its output pattern
 function parse(input) {
   return input.split("\n").reduce((rules, line) => {
     let [from, to] = line.split(" => ");
@@ -40,6 +43,7 @@ function parse(input) {
   }, {});
 }
 
+// breaks the pattern into rows of size x size squares
 function divide(pattern, size) {
   let count = pattern.length / size;
   let result = [];
@@ -65,7 +69,7 @@ function merge(divided) {
   }, []);
 }
 
-function mutate(pattern, rules) {
+function enhance(pattern, rules) {
   let size = pattern.length % 2 === 0 ? 2 : 3;
   let divided = divide(pattern, size);
   return merge(
@@ -81,7 +85,7 @@ export function part1(input, count = 5) {
   let rules = parse(input);
   let result = pattern;
   for (let i = 0; i < count; i++) {
-    result = mutate(result, rules);
+    result = enhance(result, rules);
   }
   return result
     .join("")

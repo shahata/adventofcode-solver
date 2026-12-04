@@ -1,3 +1,4 @@
+// the binary number on the wires with this prefix (wire 00 is the lowest bit)
 function read(wiresMap, prefix) {
   let out = [...wiresMap.keys().filter(x => x.startsWith(prefix))];
   out = out.sort().reverse();
@@ -5,6 +6,7 @@ function read(wiresMap, prefix) {
 }
 
 const ops = { AND: (a, b) => a & b, OR: (a, b) => a | b, XOR: (a, b) => a ^ b };
+// keeps going over the gates until no gate has anything new to output
 function run(gates, wiresMap) {
   let done = false;
   while (!done) {
@@ -42,6 +44,16 @@ export function part1(input) {
   return parseInt(read(wiresMap, "z"), 2);
 }
 
+// The device is a ripple carry adder: a chain of full adders, one per bit.
+// Each of them gets x, y and the carry of the previous bit, and outputs z
+// and the carry for the next bit:
+//   x XOR y => m       carry XOR m => z
+//   x AND y => n       carry AND m => r       r OR n => next carry
+// This collects the gates of the adder of bit i: start from the gates that
+// read x and y and follow the wires, stopping at gates that belong to the
+// next adder (those are the gates that also read the next adder's m).
+// It assumes that outputs are swapped only inside the same adder, which
+// seems to be how all the puzzle inputs were generated.
 function extractUnit(gates, i) {
   let num = i.toString().padStart(2, "0");
   let next = (i + 1).toString().padStart(2, "0");
@@ -59,15 +71,19 @@ function extractUnit(gates, i) {
   return unit;
 }
 
+// An adder works if for any input, its two outputs (carry, z) are the number
+// of inputs that are on, in binary. The inputs are the wires that no gate of the
+// unit writes and the outputs are the wires that no gate of the unit reads.
 function unitTest(gates) {
   let intoGates = new Set(gates.flatMap(x => [x.a, x.b]));
   let outOfGates = new Set(gates.map(x => x.wire));
   let inputs = [...intoGates.difference(outOfGates)].sort();
   let outputs = [...outOfGates.difference(intoGates)].sort();
+  // the carry sorts before z, except for the last one which is a z itself
   if (outputs.every(x => x.startsWith("z"))) outputs.reverse();
   for (let i = 0; i < 2 ** inputs.length; i++) {
     let wiresMap = new Map();
-    let binary = i.toString(2);
+    let binary = i.toString(2).padStart(inputs.length, "0");
     inputs.forEach((x, j) => wiresMap.set(x, +binary[j]));
     run(gates, wiresMap);
     let result = parseInt(outputs.map(x => wiresMap.get(x)).join(""), 2);
@@ -77,7 +93,8 @@ function unitTest(gates) {
   return true;
 }
 
-function getSwamps(unit) {
+// all the ways to swap the outputs of two gates in the unit
+function getSwaps(unit) {
   let options = [];
   for (let i = 0; i < unit.length; i++) {
     for (let j = i + 1; j < unit.length; j++) {
@@ -96,7 +113,7 @@ export function part2(input) {
   for (let i = 0; i < length; i++) {
     let unit = extractUnit(gates, i);
     if (!unitTest(unit)) {
-      let { swap } = getSwamps(unit).find(x => unitTest(x.gates));
+      let { swap } = getSwaps(unit).find(x => unitTest(x.gates));
       swapped.push(...swap);
     }
   }

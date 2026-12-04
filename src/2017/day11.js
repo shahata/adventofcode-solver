@@ -1,3 +1,5 @@
+// hexes are placed on a regular grid using "doubled" coordinates: moving to
+// the hex above/below changes y by 2, a diagonal move changes both x and y by 1
 function step({ x, y }, direction) {
   let directions = {
     s: { x: x + 0, y: y - 2 },
@@ -28,9 +30,12 @@ function parse2(input) {
   );
 }
 
+// only diagonal steps change x, so we need |x| of them, and each one can also
+// bring us 1 closer on the y axis. the rest of the y axis is covered by
+// straight steps of 2 (if y is closer than x we just zigzag along the way)
 function distance({ x, y }) {
-  let diagonal = Math.min(Math.abs(x), Math.abs(y));
-  let straight = (Math.max(Math.abs(x), Math.abs(y)) - diagonal) / 2;
+  let diagonal = Math.abs(x);
+  let straight = Math.max(0, Math.abs(y) - diagonal) / 2;
   return diagonal + straight;
 }
 

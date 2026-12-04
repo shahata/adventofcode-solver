@@ -1,24 +1,24 @@
 function solve(input) {
-  let map = input.split("\n");
-  let curr = map.findIndex(x => x.includes("S"));
-  let beams = new Map([[map[curr].indexOf("S"), 1]]);
+  let rows = input.split("\n");
+  let start = rows.findIndex(row => row.includes("S"));
+  // column of each beam -> number of timelines in which a particle is there
+  let beams = new Map([[rows[start].indexOf("S"), 1]]);
   let splits = 0;
-  let timelines = 1;
-  while (map[curr]) {
+  for (let row of rows.slice(start + 1)) {
     let next = new Map();
     let add = (x, count) => next.set(x, (next.get(x) || 0) + count);
     beams.forEach((count, x) => {
-      if (map[curr][x] === ".") add(x, count);
-      else {
+      if (row[x] === "^") {
         add(x - 1, count);
         add(x + 1, count);
         splits++;
-        timelines += count;
+      } else {
+        add(x, count);
       }
     });
     beams = next;
-    curr++;
   }
+  let timelines = [...beams.values()].reduce((a, b) => a + b, 0);
   return { splits, timelines };
 }
 

@@ -22,7 +22,8 @@ function parse(input) {
 export function part1(input) {
   let { depth, target } = parse(input);
   let risk = 0;
-  cache = { [pos(target)]: 0 };
+  // the geologic index of the target is 0, so its erosion level is just depth
+  cache = { [pos(target)]: depth % 20183 };
   for (let x = 0; x <= target.x; x++) {
     for (let y = 0; y <= target.y; y++) {
       risk += terrain({ x, y }, depth);
@@ -71,7 +72,8 @@ export function part2(input) {
     a.time + Math.abs(a.point.x - target.x) + Math.abs(a.point.y - target.y);
   let queue = new PriorityQueue((a, b) => score(a) - score(b));
   queue.enqueue({ point: { x: 0, y: 0 }, equip: "torch", time: 0 });
-  cache = { [pos(target)]: 0 };
+  // the geologic index of the target is 0, so its erosion level is just depth
+  cache = { [pos(target)]: depth % 20183 };
   while (queue.size() > 0) {
     let n = queue.dequeue();
     if (n.point.x === target.x && n.point.y === target.y) {

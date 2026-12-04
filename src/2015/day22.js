@@ -1,5 +1,9 @@
 import { memoize } from "../utils/memoize.js";
 
+// All spells are modeled as effects: `effect` is applied at the start of each
+// of the next `turns` turns (both player and boss turns). Missile and Drain are
+// instant, but applying them at the start of the following boss turn, before
+// the boss attacks, gives exactly the same result.
 const spells = {
   Missile: {
     mana: 53,
@@ -42,11 +46,14 @@ const spells = {
   },
 };
 
+// an effect can be cast again on the same turn it ends
 function canSpell(spell, game) {
   return game.hero.mana >= spells[spell].mana && game.active[spell] === 0;
 }
 
+// start of a turn: apply all active effects and decrease their timers
 function runSpells(game) {
+  // armor is only there while the shield effect is active
   game = { ...game, hero: { ...game.hero, armor: 0 } };
   for (let spell in game.active) {
     if (game.active[spell] > 0) {
@@ -78,26 +85,31 @@ function playBoss(game) {
   };
 }
 
+// the least mana needed to win from this state, at the start of a player turn
 let play = memoize(game => {
-  if (game.boss.hit <= 0) {
-    return 0;
-  } else if (game.hero.hit <= 0) {
+  if (game.hard) {
+    game = { ...game, hero: { ...game.hero, hit: game.hero.hit - 1 } };
+  }
+  if (game.hero.hit <= 0) {
     return Infinity;
   }
-  let min = Infinity;
   game = runSpells(game);
+  if (game.boss.hit <= 0) {
+    return 0;
+  }
+  let min = Infinity;
   for (let spell in spells) {
     if (canSpell(spell, game)) {
       let move = castSpell(spell, game);
-      move = runSpells(move);
-      move = playBoss(move);
-      min = Math.min(spells[spell].mana + play(move), min);
+      move = runSpells(move); // boss turn starts here
+      let rest = move.boss.hit <= 0 ? 0 : play(playBoss(move));
+      min = Math.min(spells[spell].mana + rest, min);
     }
   }
   return min;
 });
 
-function parse(input, initialHit, initialMana) {
+function parse(input, initialHit, initialMana, hard = false) {
   let [hit, damage] = input.match(/\d+/g);
   let hero = { hit: initialHit, mana: initialMana, armor: 0 };
   let boss = {
@@ -109,7 +121,7 @@ function parse(input, initialHit, initialMana) {
     (obj, spell) => ({ ...obj, [spell]: 0 }),
     {},
   );
-  return { hero, boss, active };
+  return { hero, boss, active, hard };
 }
 
 export function part1(input, initialHit = 50, initialMana = 500) {
@@ -117,8 +129,5 @@ export function part1(input, initialHit = 50, initialMana = 500) {
 }
 
 export function part2(input, initialHit = 50, initialMana = 500) {
-  let state = parse(input, initialHit, initialMana);
-  state.hero.hit--;
-  state.boss.damage++;
-  return play(state);
+  return play(parse(input, initialHit, initialMana, true));
 }

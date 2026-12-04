@@ -22,6 +22,9 @@ function calcOptions() {
       { name: "defense +1", cost: 20, damage: 0, armor: 1 },
       { name: "defense +2", cost: 40, damage: 0, armor: 2 },
       { name: "defense +3", cost: 80, damage: 0, armor: 3 },
+      // armor and rings are optional, so "nothing" is an option as well
+      // (twice for rings, since both hands may be empty)
+      { name: "nothing", cost: 0, damage: 0, armor: 0 },
       { name: "nothing", cost: 0, damage: 0, armor: 0 },
     ],
   };
@@ -56,24 +59,19 @@ function parse(input) {
   return { hit, damage, armor };
 }
 
+// the player attacks first, so wins if the boss doesn't survive for more turns
+function wins(player, boss) {
+  let playerTurns = Math.ceil(100 / Math.max(1, boss.damage - player.armor));
+  let bossTurns = Math.ceil(boss.hit / Math.max(1, player.damage - boss.armor));
+  return playerTurns >= bossTurns;
+}
+
 export function part1(input) {
   let boss = parse(input);
-  let options = calcOptions();
-  let win = options.filter(
-    x =>
-      Math.ceil(100 / Math.max(1, boss.damage - x.armor)) >=
-      Math.ceil(boss.hit / Math.max(1, x.damage - boss.armor)),
-  );
-  return win.shift().cost;
+  return calcOptions().find(x => wins(x, boss)).cost;
 }
 
 export function part2(input) {
   let boss = parse(input);
-  let options = calcOptions();
-  let lose = options.filter(
-    x =>
-      Math.ceil(100 / Math.max(1, boss.damage - x.armor)) <
-      Math.ceil(boss.hit / Math.max(1, x.damage - boss.armor)),
-  );
-  return lose.pop().cost;
+  return calcOptions().findLast(x => !wins(x, boss)).cost;
 }

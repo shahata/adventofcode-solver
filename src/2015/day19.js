@@ -1,3 +1,4 @@
+// the machine replaces without regard for the surrounding characters
 function calcNeighbors({ molecule, replacements }) {
   let results = new Set();
   replacements.forEach(pair => {
@@ -11,19 +12,31 @@ function calcNeighbors({ molecule, replacements }) {
   return results;
 }
 
+// every element is a capital letter, optionally followed by a lowercase one
+function countElements(molecule) {
+  return molecule.match(/[A-Z][a-z]*/g).length;
+}
+
+// Searching for the shortest fabrication is not feasible, but there is no need
+// to, since the replacements in the input come in just three shapes:
+//   X => X X                (adds one element)
+//   X => X Rn X Ar          (adds one element, plus Rn and Ar)
+//   X => X Rn X Y X Ar      (same, plus Y and one more element for every Y)
+// Rn, Ar and Y are never replaced, so after discounting them (and the element
+// that came with each Y) every step adds exactly one element, except for the
+// first step, which turns "e" into as many elements as "e" maps to.
 function calcDistance({ molecule, replacements }) {
-  let elements = molecule.match(/[A-Z]/g).length;
-  let wrappers = (molecule.match(/(Rn|Ar)/g) || { length: 0 }).length;
-  let separators = (molecule.match(/Y/g) || { length: 0 }).length;
-  let last = replacements.find(x => x.from === "e").to.length - 1;
-  return elements - wrappers - separators * 2 - last;
+  let elements = countElements(molecule);
+  let wrappers = (molecule.match(/(Rn|Ar)/g) || []).length;
+  let separators = (molecule.match(/Y/g) || []).length;
+  let first = countElements(replacements.find(x => x.from === "e").to);
+  return elements - wrappers - separators * 2 - (first - 1);
 }
 
 function parse(input) {
-  input = input.split("\n");
-  let molecule = input.pop();
-  input.pop();
-  let replacements = input
+  let [replacements, molecule] = input.split("\n\n");
+  replacements = replacements
+    .split("\n")
     .map(x => x.match(/^(\w+) => (\w+)$/))
     .map(([, from, to]) => ({ from, to }));
   return { molecule, replacements };

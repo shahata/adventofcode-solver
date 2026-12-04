@@ -1,3 +1,4 @@
+// a parameter is either a number or the name of a register (which starts at 0)
 export function getter(state, p) {
   if (typeof p === "string") {
     if (state[p] === undefined) {
@@ -9,6 +10,10 @@ export function getter(state, p) {
   }
 }
 
+// every instruction becomes a function that updates the state, which holds the
+// registers by name next to the `instruction` pointer. jumps subtract 1 since
+// the pointer advances after every instruction. `ops2` adds or overrides
+// instructions and `debug` is called with the name of every executed one
 export function parse(input, ops2 = {}, debug = undefined) {
   const ops = {
     snd: p1 => state => (state.sound = getter(state, p1)),
@@ -20,7 +25,7 @@ export function parse(input, ops2 = {}, debug = undefined) {
     mod: (p1, p2) => state =>
       (state[p1] = getter(state, p1) % getter(state, p2)),
     rcv: p1 => state =>
-      getter(p1) !== 0 ? (state.recovered = state.sound) : null,
+      getter(state, p1) !== 0 ? (state.recovered = state.sound) : null,
     jgz: (p1, p2) => state =>
       getter(state, p1) > 0
         ? (state.instruction += getter(state, p2) - 1)
@@ -46,7 +51,7 @@ function parse2(input) {
       if (state.queue.length > 0) {
         state[p1] = state.queue.shift();
       } else {
-        throw new Error("waiting...");
+        state.waiting = true;
       }
     },
   });
@@ -62,30 +67,31 @@ export function part1(input) {
   return state.recovered;
 }
 
+// runs until the program terminates or has to wait for a value,
+// returns the number of instructions that were executed
 function execute(commands, state) {
   let run = 0;
-  try {
-    while (state.instruction < commands.length) {
-      commands[state.instruction](state);
-      state.instruction++;
-      run++;
-    }
-  } catch {
-    //
+  state.waiting = false;
+  while (state.instruction < commands.length) {
+    commands[state.instruction](state);
+    if (state.waiting) break; // the same rcv is retried next time
+    state.instruction++;
+    run++;
   }
   return run;
 }
 
 export function part2(input) {
   let commands = parse2(input);
-  let state1 = { instruction: 0, queue: [], sent: 0, p: 0 };
-  let state2 = { instruction: 0, queue: [], sent: 0, p: 1 };
-  state1.send = state2.queue;
-  state2.send = state1.queue;
+  let state0 = { instruction: 0, queue: [], sent: 0, p: 0 };
+  let state1 = { instruction: 0, queue: [], sent: 0, p: 1 };
+  state0.send = state1.queue;
+  state1.send = state0.queue;
 
+  // take turns until neither program can make progress (deadlock or done)
   let running = true;
   while (running) {
-    running = execute(commands, state1) > 0 || execute(commands, state2) > 0;
+    running = execute(commands, state0) > 0 || execute(commands, state1) > 0;
   }
-  return state2.sent;
+  return state1.sent;
 }

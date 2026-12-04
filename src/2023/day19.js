@@ -1,30 +1,36 @@
 function run(part, workflows, name = "in") {
   if (name === "A") return true;
   if (name === "R") return false;
-  for (let rule of workflows[name]) {
-    let { operator, key, value } = rule.condition;
+  for (let { key, operator, value, result } of workflows[name]) {
     if (
       !operator ||
-      (rule.condition.operator === "<" && part[key] < value) ||
-      (rule.condition.operator === ">" && part[key] > value)
+      (operator === "<" && part[key] < value) ||
+      (operator === ">" && part[key] > value)
     )
-      return run(part, workflows, rule.result);
+      return run(part, workflows, result);
   }
 }
 
+// same as run, but for all the parts in the given ranges at once: the parts
+// that match a rule move on to its result, the rest continue to the next rule
 function run2(ranges, workflows, name = "in") {
   let count = 0;
-  if (name === "A")
-    return Object.values(ranges).reduce((a, b) => a * (b.max - b.min + 1), 1);
+  if (name === "A") {
+    let sizes = Object.values(ranges).map(r => Math.max(r.max - r.min + 1, 0));
+    return sizes.reduce((a, b) => a * b, 1);
+  }
   if (name === "R") return 0;
-  for (let rule of workflows[name]) {
-    let { operator, key, value } = rule.condition;
-    if (!operator || (ranges[key].min < value && ranges[key].max > value)) {
-      let next = JSON.parse(JSON.stringify(ranges));
-      if (operator === "<") next[key].max = (ranges[key].min = value) - 1;
-      if (operator === ">") next[key].min = (ranges[key].max = value) + 1;
-      count += run2(next, workflows, rule.result);
+  for (let { key, operator, value, result } of workflows[name]) {
+    let next = JSON.parse(JSON.stringify(ranges));
+    if (operator === "<") {
+      next[key].max = Math.min(next[key].max, value - 1);
+      ranges[key].min = Math.max(ranges[key].min, value);
     }
+    if (operator === ">") {
+      next[key].min = Math.max(next[key].min, value + 1);
+      ranges[key].max = Math.min(ranges[key].max, value);
+    }
+    count += run2(next, workflows, result);
   }
   return count;
 }
@@ -34,12 +40,10 @@ function parse(input) {
   workflows = workflows.map(workflow => {
     let [, name, rules] = workflow.match(/^(.*)\{(.*)\}$/);
     rules = rules.split(",").map(rule => {
-      let [condition, result] = rule.split(":");
-      let [, key, operator, value] = condition.split(/^(.)([<>])(.*)$/);
-      return {
-        condition: { key, value: +value, operator },
-        result: operator ? result : condition,
-      };
+      // the last rule of a workflow has no condition, only a result
+      if (!rule.includes(":")) return { result: rule };
+      let [, key, operator, value, result] = rule.match(/^(.)([<>])(.*):(.*)$/);
+      return { key, operator, value: +value, result };
     });
     return [name, rules];
   });
