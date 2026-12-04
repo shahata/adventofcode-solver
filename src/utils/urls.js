@@ -13,11 +13,9 @@ function unpkg(name, suffix = "") {
 }
 
 export let imports = {
-  ...skypack("regenerator-runtime"),
   ...skypack("@datastructures-js/priority-queue"),
   ...skypack("combinatorial-generators"),
   ...skypack("chart.js"),
-  ...skypack("@graph-algorithm/minimum-cut"),
   ...unpkg("es-module-shims"),
 };
 

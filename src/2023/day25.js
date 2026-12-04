@@ -1,5 +1,4 @@
-import "regenerator-runtime";
-import { mincut } from "@graph-algorithm/minimum-cut";
+import { minCut } from "../utils/min-cut.js";
 
 // number of components connected to the first one, not using ignored wires
 function graphSize(graph, ignored, visited = new Set()) {
@@ -32,7 +31,7 @@ export function part1(input) {
   });
   let graph = toGraph(edges);
   // the three wires are the minimum cut of the graph
-  let ignored = toGraph([...mincut(edges)]);
+  let ignored = toGraph([...minCut(edges, 3)]);
   let size = Object.keys(graph).length;
   let group = graphSize(graph, ignored);
   return group * (size - group);
