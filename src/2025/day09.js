@@ -45,8 +45,11 @@ export function part2(input) {
   });
   let candidates = rectangles(points).sort((a, b) => b.area - a.area);
 
-  // a rectangle with no side of the loop passing through its interior is
-  // made of red and green tiles only
+  // A rectangle with no side of the loop passing through its interior is
+  // either all inside the loop (red and green tiles only) or all outside it.
+  // The outside case is not checked: in the puzzle inputs (a rough circle
+  // with a thin slit cut into it) such rectangles are much smaller than the
+  // answer.
   let largest = candidates.find(rectangle =>
     sides.every(side => !crossesInterior(side, rectangle)),
   );

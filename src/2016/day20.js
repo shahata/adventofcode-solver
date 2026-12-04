@@ -14,7 +14,7 @@ function merge(ranges) {
       }
       return segments;
     },
-    [[0, 0]],
+    [[0, 0]], // ip 0 is always blocked in the puzzle inputs
   );
 }
 

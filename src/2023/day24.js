@@ -62,6 +62,8 @@ export function part1(input, min = 2e14, max = 4e14) {
       ];
       let B = [px2 - px1, py2 - py1];
       if (det(A) === 0n) continue; // parallel paths
+      // BigInt division drops the fraction of t1 and t2, so x and y are off
+      // by less than one step, which is nothing next to the size of the area
       let [t1, t2] = cramer(A, B);
       let x = px1 + vx1 * t1;
       let y = py1 + vy1 * t1;

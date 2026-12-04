@@ -17,10 +17,10 @@ let arrowpad = topad("X^A\n<v>");
 // gap (X) and take the one that is cheapest to type one level up the chain.
 // The result depends only on the parameters, so it is safe to cache globally.
 let memory = {};
-function type(code, robots, human = false) {
+function type(code, robots, numeric = false) {
   if (robots === 0) return code.length;
   if (memory[`${code},${robots}`]) return memory[`${code},${robots}`];
-  let pad = human ? keypad : arrowpad;
+  let pad = numeric ? keypad : arrowpad;
   let from = pad["A"];
   let pushes = 0;
   for (let button of code) {
@@ -31,7 +31,7 @@ function type(code, robots, human = false) {
       let { x, y, push } = queue.shift();
       if (x === pad["X"].x && y === pad["X"].y) continue;
       if (x === to.x && y === to.y) {
-        min = Math.min(min, type(`${push}A`, human ? robots : robots - 1));
+        min = Math.min(min, type(`${push}A`, numeric ? robots : robots - 1));
       }
       if (to.x > x) queue.push({ x: x + 1, y, push: `${push}>` });
       if (to.x < x) queue.push({ x: x - 1, y, push: `${push}<` });

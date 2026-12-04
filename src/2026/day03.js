@@ -25,8 +25,9 @@ export function part2(input) {
   let map = input.split("\n");
   // Take every pair of trees as one side of a square and turn that side by
   // 90 degrees to find the two other corners. Requiring the second tree to
-  // be to the right and not above the first picks exactly one of the four
-  // sides, so each square is counted once.
+  // be to the right and not above the first leaves two parallel sides of
+  // each square, and since the turn is always downwards only the upper one
+  // of them finds this square, so each square is counted once.
   for (let row1 = 0; row1 < map.length - 1; row1++) {
     for (let col1 = 0; col1 < map[row1].length - 1; col1++) {
       if (!isTree(map, row1, col1)) continue;

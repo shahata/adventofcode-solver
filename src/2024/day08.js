@@ -44,6 +44,8 @@ export function part2(input) {
   let { map, antennas } = parse(input);
   forEachPair(antennas, ({ x, y }, dx, dy) => {
     // every step from the second antenna onwards, until leaving the map
+    // (assumes no grid position lies between two antennas of the same
+    // frequency, so whole steps do not skip any antinode)
     while (map[y + dy]?.[x + dx]) map[(y += dy)][(x += dx)] = "#";
   });
   return countAntinodes(map);

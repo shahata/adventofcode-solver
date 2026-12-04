@@ -4,8 +4,6 @@ function step({ x, y }, direction) {
   let directions = {
     s: { x: x + 0, y: y - 2 },
     n: { x: x + 0, y: y + 2 },
-    w: { x: x - 2, y: y + 0 },
-    e: { x: x + 2, y: y + 0 },
     sw: { x: x - 1, y: y - 1 },
     se: { x: x + 1, y: y - 1 },
     nw: { x: x - 1, y: y + 1 },

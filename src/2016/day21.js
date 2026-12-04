@@ -67,7 +67,7 @@ const ops = {
 };
 
 // "rotate left 3 steps" is turned into "rotate left steps 3", so that the
-// parameters are always the third word and the last word of the instruction
+// parameters are always the word after the operation name and the last word
 function parse(input, fn) {
   return input
     .split("\n")
