@@ -10,8 +10,8 @@ function parse(rules) {
   // are the repeat counts that part 2 adds and not rule numbers.
   // the group is non-capturing, which makes the regular expression much faster
   let pattern = map.get("0");
-  while (pattern.match(/\d+(?!})/)) {
-    pattern = pattern.replace(/\d+(?!})/g, x => `(?:${map.get(x)})`);
+  while (pattern.match(/\d+(?![\d}])/)) {
+    pattern = pattern.replace(/\d+(?![\d}])/g, x => `(?:${map.get(x)})`);
   }
   pattern = pattern.replace(/\(\?:"([^"]*)"\)/g, "$1").replace(/[\s"]/g, "");
   return new RegExp(`^${pattern}$`);

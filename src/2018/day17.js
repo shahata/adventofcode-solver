@@ -64,7 +64,9 @@ export function day(input) {
   // leave room for water to flow down along the outermost veins of clay
   base.x--;
   end.x++;
-  // the pit has only the rows we need to count (smallest to largest y)
+  // one more row on top, for water that overflows clay that starts at the
+  // smallest y (this row is not counted)
+  base.y--;
   let pit = new Array(end.y - base.y + 1)
     .fill()
     .map(() => new Array(end.x - base.x + 1).fill("."));
@@ -80,7 +82,7 @@ export function day(input) {
     }
   });
   flow(pit, 500 - base.x, 0);
-  let flowing = count(pit, "|");
-  let settled = count(pit, "~");
+  let flowing = count(pit.slice(1), "|");
+  let settled = count(pit.slice(1), "~");
   return { part1: flowing + settled, part2: settled };
 }

@@ -113,25 +113,11 @@ function attempt(input, i) {
   return result && result[0].army === "Immune System" && countUnits(result);
 }
 
-// narrows down the boost in big steps first, then tries the last few one by one
-function binarySearch(cb) {
-  let start = 0;
-  let increment = 2 ** 10;
-  while (increment > 4) {
-    while (!cb(start)) {
-      start += increment;
-    }
-    start -= increment;
-    increment /= 2;
-  }
-  let end = start + increment * 2;
-  for (let i = start; i <= end; i++) {
-    if (cb(i)) {
-      return cb(i);
-    }
-  }
-}
-
+// a bigger boost is not always better (it changes who attacks whom, and can
+// also end in a stalemate), so the boosts are tried one by one
 export function part2(input) {
-  return binarySearch(i => attempt(input, i));
+  for (let boost = 1; ; boost++) {
+    let result = attempt(input, boost);
+    if (result) return result;
+  }
 }

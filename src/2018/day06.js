@@ -60,8 +60,12 @@ export function part1(input) {
 export function part2(input, limit = 10000) {
   let { points, size } = parseInput(input);
   let result = 0;
-  for (let x = 0; x < size.x; x++) {
-    for (let y = 0; y < size.y; y++) {
+  // the region can spill out of the rectangle that holds all the points, but
+  // every step out adds 1 to the distance from each point, so it can not get
+  // further out than this
+  let margin = Math.ceil(limit / points.length);
+  for (let x = -margin; x <= size.x + margin; x++) {
+    for (let y = -margin; y <= size.y + margin; y++) {
       if (totalDistance({ x, y }, points) < limit) {
         result++;
       }
