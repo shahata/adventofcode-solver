@@ -20,11 +20,9 @@ export let imports = {
 };
 
 function server() {
-  if (
-    typeof location !== "undefined" &&
-    location.origin === "https://localhost"
-  ) {
-    return "https://localhost";
+  // pages served by the local server (npm run local) use it for the API too
+  if (typeof location !== "undefined" && location.hostname === "localhost") {
+    return location.origin;
   } else {
     return "https://aoc.shahar-talmi.workers.dev";
   }
