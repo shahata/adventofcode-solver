@@ -1,4 +1,4 @@
-import { combinations } from "combinatorial-generators";
+import { combinations, permutations } from "combinatorial-generators";
 
 function parse(input) {
   let targets = [];
@@ -44,52 +44,27 @@ function path(maze, source, destination) {
   }
 }
 
+// There are only a few targets, so once we know the distance between every
+// two of them we can simply try visiting them in every possible order
 function solve({ maze, targets }, andBack) {
-  let back = {};
-  let paths = [...combinations(targets, 2)].map(([source, destination]) => {
+  let distances = targets.map(() => []);
+  for (let [source, destination] of combinations(targets, 2)) {
     let distance = path(maze, source, destination);
-    if (source.target === 0 || destination.target === 0) {
-      back[source.target + destination.target] = distance;
+    distances[source.target][destination.target] = distance;
+    distances[destination.target][source.target] = distance;
+  }
+
+  let others = targets.map(x => x.target).filter(x => x !== 0);
+  let shortest = Infinity;
+  for (let order of permutations(others)) {
+    let route = andBack ? [0, ...order, 0] : [0, ...order];
+    let length = 0;
+    for (let i = 1; i < route.length; i++) {
+      length += distances[route[i - 1]][route[i]];
     }
-    return { points: [source.target, destination.target], distance };
-  });
-
-  let options = [...combinations(paths, targets.length - 1)]
-    .map(option => {
-      let points = option.reduce((points, path) => {
-        points[path.points[0]] = (points[path.points[0]] || []).concat([
-          path.points[1],
-        ]);
-        points[path.points[1]] = (points[path.points[1]] || []).concat([
-          path.points[0],
-        ]);
-        return points;
-      }, {});
-      let state = { current: 0, visited: new Set().add(0) };
-      while (points[state.current] && points[state.current].length === 1) {
-        let prev = state.current;
-        state.current = points[state.current].shift();
-        points[state.current] = points[state.current].filter(x => x !== prev);
-        state.visited.add(state.current);
-      }
-      return (
-        state.visited.size === targets.length && {
-          length: option.reduce(
-            (distance, path) => distance + path.distance,
-            0,
-          ),
-          back: back[state.current],
-        }
-      );
-    })
-    .filter(x => x);
-
-  return options.reduce((shortest, option) => {
-    return Math.min(
-      shortest,
-      andBack ? option.length + option.back : option.length,
-    );
-  }, Infinity);
+    shortest = Math.min(shortest, length);
+  }
+  return shortest;
 }
 
 export function part1(input) {

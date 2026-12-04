@@ -57,9 +57,9 @@ export function part2(input) {
   visited.delete(`${start.x},${start.y}`);
   for (let pos of visited) {
     let [x, y] = pos.split(",").map(Number);
-    let { map, start } = parse(input);
     map[y][x] = "#";
     if (!patrol(map, start)) count++;
+    map[y][x] = ".";
   }
   return count;
 }

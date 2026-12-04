@@ -1,3 +1,5 @@
+import { PriorityQueue } from "@datastructures-js/priority-queue";
+
 let cache = {};
 const pos = ({ x, y }) => `${x},${y}`;
 const terrain = (point, depth) => erosion(point, depth) % 3;
@@ -60,26 +62,27 @@ function neighbors({ point, equip, time }, depth, target) {
   return options;
 }
 
+// A* search: states are handled in the order of the time it took to get to
+// them + the distance left to the target (the least it would take from there)
 export function part2(input) {
   let { depth, target } = parse(input);
   let visited = new Map();
-  let queue = [{ point: { x: 0, y: 0 }, equip: "torch", time: 0 }];
   let score = a =>
     a.time + Math.abs(a.point.x - target.x) + Math.abs(a.point.y - target.y);
+  let queue = new PriorityQueue((a, b) => score(a) - score(b));
+  queue.enqueue({ point: { x: 0, y: 0 }, equip: "torch", time: 0 });
   cache = { [pos(target)]: 0 };
-  while (queue.length > 0) {
-    let n = queue.shift();
+  while (queue.size() > 0) {
+    let n = queue.dequeue();
     if (n.point.x === target.x && n.point.y === target.y) {
       return n.time;
     }
     neighbors(n, depth, target).forEach(o => {
       let v = visited.get(`${o.point.x},${o.point.y},${o.equip}`);
       if (!v || o.time < v.time) {
-        if (v) queue.splice(queue.indexOf(v), 1);
         visited.set(`${o.point.x},${o.point.y},${o.equip}`, o);
-        queue.push(o);
+        queue.enqueue(o);
       }
     });
-    queue.sort((a, b) => score(a) - score(b));
   }
 }

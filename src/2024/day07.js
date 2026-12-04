@@ -1,18 +1,29 @@
-function getResultIfPossible(result, numbers, op) {
-  let all = [numbers[0]];
-  for (let n of numbers.slice(1)) {
-    all = all.flatMap(x => [+`${x}${n}`, x + n, x * n].slice(op ? 0 : 1));
+// Works backwards from the test value: the last operator is applied to the
+// last number, so it can only be an operator that can be undone - "*" only if
+// the value is divisible by the last number, "||" only if the value ends with
+// its digits. This rules out most of the combinations right away.
+function isPossible(value, numbers, concat) {
+  if (numbers.length === 1) return value === numbers[0];
+  let last = numbers.at(-1);
+  let rest = numbers.slice(0, -1);
+  if (value % last === 0 && isPossible(value / last, rest, concat)) return true;
+  if (value > last && isPossible(value - last, rest, concat)) return true;
+  if (concat) {
+    let shift = 10 ** `${last}`.length;
+    if (value % shift === last) {
+      return isPossible(Math.floor(value / shift), rest, concat);
+    }
   }
-  return all.includes(result) ? result : 0;
+  return false;
 }
 
-export function part1(input, op = false) {
-  let results = input.split("\n").map(line => {
-    let [result, numbers] = line.split(": ");
-    numbers = numbers.split(" ").map(Number);
-    return getResultIfPossible(+result, numbers, op);
+export function part1(input, concat = false) {
+  let equations = input.split("\n").map(line => {
+    let [value, numbers] = line.split(": ");
+    return { value: +value, numbers: numbers.split(" ").map(Number) };
   });
-  return results.reduce((a, b) => a + b);
+  let possible = equations.filter(e => isPossible(e.value, e.numbers, concat));
+  return possible.reduce((sum, e) => sum + e.value, 0);
 }
 
 export function part2(input) {

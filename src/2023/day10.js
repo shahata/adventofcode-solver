@@ -7,6 +7,7 @@ let dic = {
   "F": ["DOWN", "RIGHT"],
 };
 
+// finds which pipe is under the S, according to the neighbors connecting to it
 function start(map, { UP, DOWN, LEFT, RIGHT }) {
   let S = [];
   if ("|7F".includes(map[UP.y]?.[UP.x])) S.push("UP");
@@ -16,6 +17,7 @@ function start(map, { UP, DOWN, LEFT, RIGHT }) {
   return Object.keys(dic).find(key => dic[key].join("_") === S.join("_"));
 }
 
+// walks the loop in both directions, starting at S, until the two walks meet
 function solve(input) {
   let map = input.split("\n").map(line => line.split(""));
   let y = map.findIndex(line => line.includes("S"));
@@ -43,6 +45,11 @@ function solve(input) {
   return { max, map, visited };
 }
 
+// each tile becomes 3x3 tiles, where a pipe is drawn with "#" towards the
+// sides it connects to, so "F" for example becomes:
+// ...
+// .F#
+// .#.
 function zoomin(map) {
   let big = [];
   for (let yi = 0; yi < map.length; yi++) {
@@ -62,6 +69,7 @@ function zoomin(map) {
   return big;
 }
 
+// takes only the center of each 3x3 tiles, which is the original tile
 function zoomout(map) {
   let small = [];
   for (let y = 0; y < map.length; y += 3) {
@@ -72,28 +80,23 @@ function zoomout(map) {
   return small;
 }
 
+// marks all the ground which is reachable from x,y as outside ("O")
 function flood(map, x, y) {
-  let visited = new Set([`${x},${y}`]);
-  let queue = [{ x, y }];
-  let trapped = true;
-  while (queue.length > 0) {
-    let current = queue.shift();
+  let stack = [{ x, y }];
+  map[y][x] = "O";
+  while (stack.length > 0) {
+    let current = stack.pop();
     let neighbors = [
       { x: current.x, y: current.y - 1 },
       { x: current.x, y: current.y + 1 },
       { x: current.x - 1, y: current.y },
       { x: current.x + 1, y: current.y },
     ];
-    let next = neighbors.filter(({ x, y }) => {
-      if (!map[y] || !map[y][x]) trapped = false;
-      return map[y]?.[x] === "." && !visited.has(`${x},${y}`);
-    });
-    next.forEach(({ x, y }) => visited.add(`${x},${y}`));
-    queue.push(...next);
-  }
-  for (let y = 0; y < map.length; y++) {
-    for (let x = 0; x < map[y].length; x++) {
-      if (visited.has(`${x},${y}`)) map[y][x] = trapped ? "I" : "O";
+    for (let { x, y } of neighbors) {
+      if (map[y]?.[x] === ".") {
+        map[y][x] = "O";
+        stack.push({ x, y });
+      }
     }
   }
 }
@@ -103,17 +106,19 @@ export function part1(input) {
   return max;
 }
 
+// tiles which are enclosed by the loop can't be found with a simple flood
+// from the outside, since the flood needs to squeeze between adjacent pipes.
+// zooming in, so every tile becomes 3x3 tiles, opens a gap between such pipes
 export function part2(input) {
   let { map, visited } = solve(input);
+  // pipes which are not part of the loop are the same as ground
   map = map.map((line, y) => {
     return line.map((c, x) => (visited.has(`${x},${y}`) ? c : "."));
   });
   let big = zoomin(map);
-  for (let y = 0; y < big.length; y++) {
-    for (let x = 0; x < big[y].length; x++) {
-      if (big[y][x] === ".") flood(big, x, y);
-    }
-  }
+  // the edges of the zoomed in map are all ground, connected to each other
+  flood(big, 0, 0);
   let small = zoomout(big);
-  return small.flat().filter(c => c === "I").length;
+  // ground which the flood did not reach is enclosed by the loop
+  return small.flat().filter(c => c === ".").length;
 }

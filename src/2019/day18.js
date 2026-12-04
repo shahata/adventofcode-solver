@@ -39,6 +39,7 @@ function toGraph(map) {
 }
 
 // distance to each key that can be reached without picking up another key
+// (dijkstra, the graph is small enough to find the closest node by scanning)
 function findNextKeys(nodes, from, keys) {
   let distances = new Array(nodes.length).fill(Infinity);
   let done = new Array(nodes.length).fill(false);
@@ -64,21 +65,34 @@ function findNextKeys(nodes, from, keys) {
   }
 }
 
-function minimumDistance(nodes, points, keys = 0, memo = new Map()) {
+// the next keys of a robot depend only on its position and the collected keys,
+// so with four robots the same question repeats for many states
+function findNextKeysMemo(nodes, from, keys, memo) {
+  let memoKey = `${from},${keys}`;
+  if (!memo.has(memoKey)) memo.set(memoKey, findNextKeys(nodes, from, keys));
+  return memo.get(memoKey);
+}
+
+// fewest steps needed to collect the remaining keys, when the robots are at
+// the given points and already hold the given keys
+function minimumDistance(nodes, points, keys = 0, memo = undefined) {
+  memo = memo || { distances: new Map(), nextKeys: new Map() };
   let memoKey = `${points},${keys}`;
-  let result = memo.get(memoKey);
+  let result = memo.distances.get(memoKey);
   if (result === undefined) {
     result = Infinity;
     points.forEach((point, i) => {
-      for (let { to, distance } of findNextKeys(nodes, point, keys)) {
+      let next = findNextKeysMemo(nodes, point, keys, memo.nextKeys);
+      for (let { to, distance } of next) {
         let nextPoints = points.with(i, to);
         let nextKeys = keys | nodes[to].bit;
         let rest = minimumDistance(nodes, nextPoints, nextKeys, memo);
         result = Math.min(result, distance + rest);
       }
     });
+    // no key can be reached, which means all the keys were collected
     if (result === Infinity) result = 0;
-    memo.set(memoKey, result);
+    memo.distances.set(memoKey, result);
   }
   return result;
 }
@@ -89,6 +103,7 @@ function solve(map) {
   return minimumDistance(nodes, entrances);
 }
 
+// replace the entrance and its surroundings with four entrances and walls
 function mutate(map) {
   let y = map.findIndex(line => line.includes("@"));
   let x = map[y].indexOf("@");

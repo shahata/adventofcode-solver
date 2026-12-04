@@ -1,22 +1,41 @@
-function getNeighbors(maps, { x, y, steps }) {
-  let map = maps[(steps + 1) % maps.length];
+// blizzards just keep going in circles, so there is no need to simulate them:
+// a position has a blizzard after a given number of steps if a blizzard started
+// that number of steps back along the same row/column (wrapping around inside
+// the walls), for example a ">" that started that many steps to the left
+function isFree({ map, width, height }, { x, y, steps }) {
+  if (map[y]?.[x] === undefined || map[y][x] === "#") return false;
+  if (y === 0 || y === height - 1) return true; // no blizzard gets there
+  let wrap = (n, size) => (((n - 1) % size) + size) % size;
+  let left = wrap(x - steps, width - 2) + 1;
+  let right = wrap(x + steps, width - 2) + 1;
+  let up = wrap(y - steps, height - 2) + 1;
+  let down = wrap(y + steps, height - 2) + 1;
+  return (
+    map[y][left] !== ">" &&
+    map[y][right] !== "<" &&
+    map[up][x] !== "v" &&
+    map[down][x] !== "^"
+  );
+}
+
+function getNeighbors(valley, { x, y, steps }) {
   return [
     { x: x - 1, y, steps: steps + 1 },
     { x: x + 1, y, steps: steps + 1 },
     { x, y: y - 1, steps: steps + 1 },
     { x, y: y + 1, steps: steps + 1 },
     { x, y, steps: steps + 1 },
-  ].filter(pos => !map.has(`${pos.x},${pos.y}`));
+  ].filter(pos => isFree(valley, pos));
 }
 
-function makeTrip(maps, start, end, steps = 0) {
+function makeTrip(valley, start, end, steps = 0) {
   let queue = [{ ...start, steps }];
   let visited = new Set();
   while (queue.length > 0) {
     let next = queue.shift();
     if (next.x === end.x && next.y === end.y) return next.steps;
-    for (let pos of getNeighbors(maps, next)) {
-      let hash = `${pos.x},${pos.y},${pos.steps % maps.length}`;
+    for (let pos of getNeighbors(valley, next)) {
+      let hash = `${pos.x},${pos.y},${pos.steps}`;
       if (!visited.has(hash)) {
         visited.add(hash);
         queue.push(pos);
@@ -25,61 +44,25 @@ function makeTrip(maps, start, end, steps = 0) {
   }
 }
 
-function nextMap(map, width, height) {
-  let next = new Map();
-  for (let key of map.keys()) {
-    let [x, y] = key.split(",").map(n => +n);
-    for (let thing of map.get(key)) {
-      let pos = key;
-      if (thing === ">") pos = `${x === width - 2 ? 1 : x + 1},${y}`;
-      if (thing === "<") pos = `${x === 1 ? width - 2 : x - 1},${y}`;
-      if (thing === "v") pos = `${x},${y === height - 2 ? 1 : y + 1}`;
-      if (thing === "^") pos = `${x},${y === 1 ? height - 2 : y - 1}`;
-      next.set(pos, (next.get(pos) || []).concat([thing]));
-    }
-  }
-  return next;
-}
-
 function parse(input) {
-  let map = new Map();
-  let width = input.split("\n")[0].length;
-  let height = input.split("\n").length;
+  let map = input.split("\n");
+  let width = map[0].length;
+  let height = map.length;
   let start = { x: 1, y: 0 };
   let end = { x: width - 2, y: height - 1 };
-  input.split("\n").forEach((line, y) => {
-    line.split("").forEach((cell, x) => {
-      if (cell !== ".") {
-        map.set(`${x},${y}`, (map.get(`${x},${y}`) || []).concat([cell]));
-      }
-    });
-  });
-  map.set(`${start.x},${start.y - 1}`, ["#"]);
-  map.set(`${end.x},${end.y + 1}`, ["#"]);
-
-  let serialize = map => {
-    let serializeKey = key => `${key}:${map.get(key).join("")}`;
-    return Array.from(map.keys()).sort().map(serializeKey).join(",");
-  };
-  let serialized = serialize(map);
-  let maps = [];
-  do {
-    maps.push(map);
-    map = nextMap(map, width, height);
-  } while (serialize(map) !== serialized);
-  return { maps, start, end };
+  return { valley: { map, width, height }, start, end };
 }
 
 export function part1(input) {
-  let { maps, start, end } = parse(input);
-  return makeTrip(maps, start, end);
+  let { valley, start, end } = parse(input);
+  return makeTrip(valley, start, end);
 }
 
 export function part2(input) {
-  let { maps, start, end } = parse(input);
+  let { valley, start, end } = parse(input);
   let steps = 0;
-  steps = makeTrip(maps, start, end, steps);
-  steps = makeTrip(maps, end, start, steps);
-  steps = makeTrip(maps, start, end, steps);
+  steps = makeTrip(valley, start, end, steps);
+  steps = makeTrip(valley, end, start, steps);
+  steps = makeTrip(valley, start, end, steps);
   return steps;
 }

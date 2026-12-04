@@ -1,3 +1,4 @@
+// the 24 ways a scanner might be facing, as seen from another scanner
 function rotate([x, y, z], orientation) {
   return [
     [x, y, z],
@@ -27,16 +28,24 @@ function rotate([x, y, z], orientation) {
   ][orientation];
 }
 
-function match(scanner1, scanner2) {
+// Tries to place a scanner relative to beacons whose position is known.
+// If we guess the right orientation, then for every beacon both see, the
+// difference between the known position and the position the scanner reports
+// is the same: it is the position of the scanner. So we look for a difference
+// that repeats for at least 12 pairs of beacons.
+function match(known, scanner) {
   for (let index = 0; index < 24; index++) {
-    let distances = new Map();
-    let rotated = scanner2.map(x => rotate(x, index));
-    for (let a of scanner1) {
+    let differences = new Map();
+    let rotated = scanner.map(x => rotate(x, index));
+    for (let a of known) {
       for (let b of rotated) {
         let p = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-        let key = `${p[0]},${p[1]},${p[2]}`;
-        distances.set(key, (distances.get(key) || 0) + 1);
-        if (distances.get(key) >= 12) {
+        // a number is a much faster map key than a string (it is unique
+        // because the differences are much smaller than 1e5)
+        let key = (p[0] * 1e5 + p[1]) * 1e5 + p[2];
+        let count = (differences.get(key) || 0) + 1;
+        differences.set(key, count);
+        if (count >= 12) {
           let abs = rotated.map(x => [x[0] + p[0], x[1] + p[1], x[2] + p[2]]);
           return { position: p, beacons: abs };
         }
@@ -45,6 +54,8 @@ function match(scanner1, scanner2) {
   }
 }
 
+// Returns the position of each scanner and of the beacons it sees, all
+// relative to scanner 0.
 function solve(input) {
   let skip = [];
   let scanners = input
@@ -52,6 +63,8 @@ function solve(input) {
     .split("\n\n")
     .map(lines => lines.split("\n").map(c => c.split(",").map(Number)));
   let solution = [{ position: [0, 0, 0], beacons: scanners.shift() }];
+  // every scanner we manage to place is then used to try and place the
+  // scanners that are still missing (skip remembers pairs that did not match)
   while (scanners.length > 0) {
     for (let a of solution) {
       for (let b of scanners) {

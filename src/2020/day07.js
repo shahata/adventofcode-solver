@@ -13,25 +13,30 @@ function parse(input) {
   });
 }
 
-function walk1(graph, color, total = []) {
+// collects all the bags that can (eventually) contain the given color
+function walk1(graph, color, total = new Set()) {
   graph[color]?.forEach(c => {
-    total.push(c);
-    walk1(graph, c, total);
+    if (!total.has(c)) {
+      total.add(c);
+      walk1(graph, c, total);
+    }
   });
   return total;
 }
 
 export function part1(input) {
   let bags = parse(input);
+  // reversed graph: color -> the colors of bags that directly contain it
   let graph = {};
   bags.forEach(bag => {
     bag.content.forEach(({ color }) => {
       graph[color] = (graph[color] || []).concat(bag.color);
     });
   });
-  return new Set(walk1(graph, "shiny gold")).size;
+  return walk1(graph, "shiny gold").size;
 }
 
+// counts the bag itself plus all the bags inside it
 function walk2(graph, color) {
   return graph[color].reduce((sum, bag) => {
     return sum + bag.count * walk2(graph, bag.color);

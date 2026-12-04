@@ -1,7 +1,8 @@
 export function part1(input, wh = 70, fallen = 1024) {
   let bytes = input.split("\n");
   let queue = [{ x: 0, y: 0, steps: 0 }];
-  let visited = new Set(bytes.slice(0, fallen));
+  // corrupted cells are marked as visited, so the search never enters them
+  let visited = new Set(bytes.slice(0, fallen).concat("0,0"));
   while (queue.length) {
     let curr = queue.shift();
     if (curr.x === wh && curr.y === wh) return curr.steps;
@@ -23,7 +24,15 @@ export function part1(input, wh = 70, fallen = 1024) {
 
 export function part2(input, wh = 70, fallen = 1024) {
   let bytes = input.split("\n");
-  for (let i = fallen; i < bytes.length; i++) {
-    if (!part1(input, wh, i)) return bytes[i - 1];
+  // Once the exit is cut off, more bytes are not going to open it again, so
+  // we can binary search for the first number of bytes that has no path:
+  // there is a path after `open` bytes and there is none after `blocked` bytes
+  let open = fallen;
+  let blocked = bytes.length;
+  while (blocked - open > 1) {
+    let middle = Math.floor((open + blocked) / 2);
+    if (part1(input, wh, middle)) open = middle;
+    else blocked = middle;
   }
+  return bytes[blocked - 1];
 }

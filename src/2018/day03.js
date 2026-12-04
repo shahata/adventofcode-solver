@@ -7,35 +7,44 @@ function parseClaims(input) {
   });
 }
 
+// counts how many claims cover each square inch of the fabric
 function resolveClaims(claims) {
-  let fabric = new Map();
+  let width = Math.max(...claims.map(claim => claim.x + claim.w));
+  let height = Math.max(...claims.map(claim => claim.y + claim.h));
+  let fabric = Array.from({ length: height }, () => new Uint16Array(width));
   claims.forEach(claim => {
-    for (let i = 0; i < claim.w; i++) {
-      for (let j = 0; j < claim.h; j++) {
-        let point = `(${claim.x + i}, ${claim.y + j})`;
-        fabric.set(point, (fabric.get(point) || []).concat(claim.id));
+    for (let y = claim.y; y < claim.y + claim.h; y++) {
+      for (let x = claim.x; x < claim.x + claim.w; x++) {
+        fabric[y][x]++;
       }
     }
   });
   return fabric;
 }
 
-function getConflicts(fabric) {
-  return Array.from(fabric.values()).filter(x => x.length >= 2);
+function isIntact(claim, fabric) {
+  for (let y = claim.y; y < claim.y + claim.h; y++) {
+    for (let x = claim.x; x < claim.x + claim.w; x++) {
+      if (fabric[y][x] > 1) return false;
+    }
+  }
+  return true;
 }
 
 export function part1(input) {
   let claims = parseClaims(input);
   let fabric = resolveClaims(claims);
-  let conflicts = getConflicts(fabric);
-  return conflicts.length;
+  let conflicts = 0;
+  for (let row of fabric) {
+    for (let count of row) {
+      if (count >= 2) conflicts++;
+    }
+  }
+  return conflicts;
 }
 
 export function part2(input) {
   let claims = parseClaims(input);
   let fabric = resolveClaims(claims);
-  let conflicts = getConflicts(fabric);
-  let ok = new Set(claims.map(x => x.id));
-  conflicts.forEach(x => x.forEach(id => ok.delete(id)));
-  return Array.from(ok).shift();
+  return claims.find(claim => isIntact(claim, fabric)).id;
 }

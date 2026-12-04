@@ -1,4 +1,5 @@
 function getHandType(hand) {
+  // a joker (1) acts as whichever card makes the strongest hand
   if (hand.includes(1)) {
     return Math.max(
       ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(option => {
@@ -23,22 +24,20 @@ function getHandType(hand) {
 }
 
 function compare(a, b) {
-  let handTypeA = getHandType(a);
-  let handTypeB = getHandType(b);
-  if (handTypeA !== handTypeB) return handTypeA - handTypeB;
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return a[i] - b[i];
+  if (a.type !== b.type) return a.type - b.type;
+  for (let i = 0; i < a.hand.length; i++) {
+    if (a.hand[i] !== b.hand[i]) return a.hand[i] - b.hand[i];
   }
+  return 0;
 }
 
 function cardNumber(card, jokers) {
-  let number = card;
-  if (number === "T") return 10;
-  if (number === "J") return jokers ? 1 : 11;
-  if (number === "Q") return 12;
-  if (number === "K") return 13;
-  if (number === "A") return 14;
-  return +number;
+  if (card === "T") return 10;
+  if (card === "J") return jokers ? 1 : 11;
+  if (card === "Q") return 12;
+  if (card === "K") return 13;
+  if (card === "A") return 14;
+  return +card;
 }
 
 export function part1(input, jokers = false) {
@@ -46,12 +45,10 @@ export function part1(input, jokers = false) {
     .split("\n")
     .map(line => {
       let [hand, bid] = line.split(" ");
-      return {
-        bid: +bid,
-        hand: hand.split("").map(card => cardNumber(card, jokers)),
-      };
+      hand = hand.split("").map(card => cardNumber(card, jokers));
+      return { bid: +bid, hand, type: getHandType(hand) };
     })
-    .sort((a, b) => compare(a.hand, b.hand));
+    .sort(compare);
 
   return hands.reduce((acc, hand, index) => acc + hand.bid * (index + 1), 0);
 }

@@ -1,18 +1,23 @@
-function getOptions(check, key) {
-  let [x, y] = key.split(",").map(n => +n);
-  if (check === "N") return [x, x - 1, x + 1].map(x => `${x},${y - 1}`);
-  if (check === "S") return [x, x - 1, x + 1].map(x => `${x},${y + 1}`);
-  if (check === "W") return [y, y - 1, y + 1].map(y => `${x - 1},${y}`);
-  if (check === "E") return [y, y - 1, y + 1].map(y => `${x + 1},${y}`);
-}
+// positions are kept as a single number (y * SIZE + x) so they can be looked
+// up quickly in a set. elves start around the middle of a SIZE x SIZE area and
+// move one step per round at most, so they never get anywhere near its edges.
+const SIZE = 1 << 15;
+
+// the three positions to check in each direction, the first one is the move
+const offsets = {
+  N: [-SIZE, -SIZE - 1, -SIZE + 1],
+  S: [SIZE, SIZE - 1, SIZE + 1],
+  W: [-1, -1 - SIZE, -1 + SIZE],
+  E: [1, 1 - SIZE, 1 + SIZE],
+};
+const around = [-SIZE - 1, -SIZE, -SIZE + 1, -1, 1, SIZE - 1, SIZE, SIZE + 1];
 
 function move(elves, proposals) {
   let count = 0;
-  for (let key of proposals.keys()) {
-    let moving = proposals.get(key);
+  for (let [target, moving] of proposals) {
     if (moving.length === 1) {
       elves.delete(moving[0]);
-      elves.add(key);
+      elves.add(target);
       count++;
     }
   }
@@ -21,14 +26,13 @@ function move(elves, proposals) {
 
 function round(elves, checks) {
   let proposals = new Map();
-  for (let key of elves.keys()) {
-    let all = checks.flatMap(check => getOptions(check, key));
-    if (all.every(option => !elves.has(option))) continue;
+  for (let elf of elves) {
+    if (around.every(offset => !elves.has(elf + offset))) continue;
     for (let check of checks) {
-      let options = getOptions(check, key);
-      if (options.every(option => !elves.has(option))) {
-        let decision = options[0];
-        proposals.set(decision, (proposals.get(decision) || []).concat(key));
+      if (offsets[check].every(offset => !elves.has(elf + offset))) {
+        let decision = elf + offsets[check][0];
+        if (proposals.has(decision)) proposals.get(decision).push(elf);
+        else proposals.set(decision, [elf]);
         break;
       }
     }
@@ -41,7 +45,7 @@ function parse(input) {
   let elves = new Set();
   input.split("\n").forEach((line, y) =>
     line.split("").forEach((cell, x) => {
-      if (cell === "#") elves.add(`${x},${y}`);
+      if (cell === "#") elves.add((y + SIZE / 2) * SIZE + x + SIZE / 2);
     }),
   );
   return { elves, checks: ["N", "S", "W", "E"] };
@@ -50,10 +54,11 @@ function parse(input) {
 export function part1(input) {
   let { elves, checks } = parse(input);
   for (let i = 0; i < 10; i++) round(elves, checks);
-  let keys = [...elves.keys()].map(key => key.split(","));
-  let xs = keys.map(key => +key[0]).sort((a, b) => b - a);
-  let ys = keys.map(key => +key[1]).sort((a, b) => b - a);
-  return (xs.at(0) - xs.at(-1) + 1) * (ys.at(0) - ys.at(-1) + 1) - elves.size;
+  let xs = [...elves].map(elf => elf % SIZE);
+  let ys = [...elves].map(elf => Math.floor(elf / SIZE));
+  let width = Math.max(...xs) - Math.min(...xs) + 1;
+  let height = Math.max(...ys) - Math.min(...ys) + 1;
+  return width * height - elves.size;
 }
 
 export function part2(input) {

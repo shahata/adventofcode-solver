@@ -1,4 +1,4 @@
-export function part1(input) {
+export function part1(input, anyLowest = false) {
   let start = { x: 0, y: 0, e: 0 },
     end = { x: 0, y: 0, e: 0 };
   let maze = input.split("\n").map((line, y) =>
@@ -8,8 +8,11 @@ export function part1(input) {
       else return { x, y, e: cell.charCodeAt(0) };
     }),
   );
-  let queue = [{ ...start, steps: 0 }];
-  let visited = new Set(`${start.x},${start.y}}`);
+  // starting the search from all the lowest squares at once finds the fewest
+  // steps from the closest of them, no need to search from each one separately
+  let starts = anyLowest ? maze.flat().filter(c => c.e === start.e) : [start];
+  let queue = starts.map(cell => ({ ...cell, steps: 0 }));
+  let visited = new Set(starts.map(cell => `${cell.x},${cell.y}`));
   while (queue.length > 0) {
     let current = queue.shift();
     if (current.x === end.x && current.y === end.y) return current.steps;
@@ -29,11 +32,5 @@ export function part1(input) {
 }
 
 export function part2(input) {
-  let str = input.replace("S", "a");
-  let min = Infinity;
-  for (let { index } of str.matchAll(/a/g)) {
-    let result = part1(`${str.slice(0, index)}S${str.slice(index + 1)}`);
-    min = result < min ? result : min;
-  }
-  return min;
+  return part1(input, true);
 }

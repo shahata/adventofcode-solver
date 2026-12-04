@@ -1,11 +1,14 @@
 export function generation(map, neighbors, alive) {
   let next = new Map();
-  let missing = [];
   let count = 0;
 
+  // dead neighbors of live cells might come alive, so track them as well
+  let missing = [];
   for (let key of map.keys()) {
     if (map.get(key)) {
-      missing = missing.concat(neighbors(key).filter(key => !map.has(key)));
+      for (let neighbor of neighbors(key)) {
+        if (!map.has(neighbor)) missing.push(neighbor);
+      }
     }
   }
   missing.forEach(key => map.set(key, false));

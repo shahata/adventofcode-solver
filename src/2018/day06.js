@@ -6,13 +6,24 @@ function totalDistance(cell, points) {
   return points.reduce((sum, p) => sum + distance(cell, p), 0);
 }
 
+// index of the point closest to the cell, or -1 when two points are tied
 function blastSource(cell, points) {
-  let distances = points
-    .map((p, i) => ({ i, distance: distance(cell, p) }))
-    .sort((a, b) => a.distance - b.distance);
-  return distances[0].distance < distances[1].distance ? distances[0].i : -1;
+  let closest = -1;
+  let min = Infinity;
+  points.forEach((p, i) => {
+    let d = distance(cell, p);
+    if (d < min) {
+      min = d;
+      closest = i;
+    } else if (d === min) {
+      closest = -1;
+    }
+  });
+  return closest;
 }
 
+// an area that reaches the border around all the points keeps growing
+// forever beyond it, so those areas are the infinite ones
 function calcBlastSize(points, size) {
   let result = new Map([[-1, Infinity]]);
   for (let x = -1; x <= size.x; x++) {

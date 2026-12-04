@@ -9,15 +9,22 @@ function getNeighbors({ x, y, z }) {
   ];
 }
 
+function key(p) {
+  return `${p.x},${p.y},${p.z}`;
+}
+
+// air is exterior if the steam can get to it, meaning there is a way from it
+// to outside of the box that contains the droplet. all the air we pass through
+// on the way is connected, so it gets the same answer, which we keep in cache.
 function isExterior(point, checkExists, checkLimits, cache) {
-  let key = p => `${p.x},${p.y},${p.z}`;
-  let visited = new Set(key(point));
+  if (cache.has(key(point))) return cache.get(key(point));
+  let visited = new Set([key(point)]);
   let queue = [point];
 
   while (queue.length > 0) {
     let next = queue.shift();
-    if (cache.has(key(next)) || !checkLimits(next)) {
-      visited.forEach(k => cache.add(k));
+    if (cache.get(key(next)) || !checkLimits(next)) {
+      visited.forEach(k => cache.set(k, true));
       return true;
     }
     let neighbors = getNeighbors(next).filter(point => {
@@ -28,6 +35,7 @@ function isExterior(point, checkExists, checkLimits, cache) {
       queue.push(neighbor);
     });
   }
+  visited.forEach(k => cache.set(k, false));
   return false;
 }
 
@@ -37,7 +45,6 @@ export function part1(input, checkExterior = false) {
     return { x, y, z };
   });
 
-  let key = p => `${p.x},${p.y},${p.z}`;
   let set = new Set(cubes.map(key));
   let checkExists = point => set.has(key(point));
 
@@ -54,7 +61,7 @@ export function part1(input, checkExterior = false) {
   }
 
   let count = 0;
-  let cache = new Set();
+  let cache = new Map();
   for (let cube of cubes) {
     let neighbors = getNeighbors(cube).filter(p => !checkExists(p));
     neighbors.forEach(neighbor => {

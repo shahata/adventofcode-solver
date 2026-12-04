@@ -20,7 +20,7 @@ const turnBackward = {
 };
 
 function turn(state) {
-  let node = state.nodes[toKey(state.position)];
+  let node = state.nodes.get(toKey(state.position));
   switch (node) {
     case "#":
       return turnRight[state.direction];
@@ -56,26 +56,31 @@ function move({ x, y }, direction) {
   return directions[direction];
 }
 
+// the grid is infinite, so the nodes are kept in a map. its key packs x and y
+// into one number, which is much faster than a string key when doing 10
+// million bursts. the carrier moves one node per burst, so it stays well
+// within 2^25 nodes of the start
+const SIZE = 2 ** 26;
+
 function toKey({ x, y }) {
-  return `${x}:${y}`;
+  return (y + SIZE / 2) * SIZE + (x + SIZE / 2);
 }
 
 function burst(state, evolved) {
   state.direction = turn(state);
-  state.nodes[toKey(state.position)] = next(
-    state.nodes[toKey(state.position)],
-    evolved,
-  );
-  state.infections += state.nodes[toKey(state.position)] === "#" ? 1 : 0;
+  let key = toKey(state.position);
+  let node = next(state.nodes.get(key), evolved);
+  state.nodes.set(key, node);
+  state.infections += node === "#" ? 1 : 0;
   state.position = move(state.position, state.direction);
 }
 
 function parse(input) {
-  let nodes = {};
+  let nodes = new Map();
   let lines = input.split("\n");
   let position = { x: (lines[0].length - 1) / 2, y: (lines.length - 1) / 2 };
   lines.forEach((line, y) =>
-    line.split("").forEach((node, x) => (nodes[toKey({ x, y })] = node)),
+    line.split("").forEach((node, x) => nodes.set(toKey({ x, y }), node)),
   );
   return { nodes, position };
 }

@@ -1,30 +1,38 @@
-function getBugs(life, x, y) {
-  return [
-    life[y - 1] && life[y - 1][x],
-    life[y + 1] && life[y + 1][x],
-    life[y][x - 1],
-    life[y][x + 1],
-  ].filter(x => x === "#").length;
+function countBugs(tiles) {
+  return tiles.filter(c => c === "#").length;
 }
 
-function getBugs2(lifez, x, y, z) {
-  let up = lifez[z - 1];
-  let down = lifez[z + 1];
-  let result = [];
+function getBugs(grid, x, y) {
+  return countBugs([
+    grid[y - 1] && grid[y - 1][x],
+    grid[y + 1] && grid[y + 1][x],
+    grid[y][x - 1],
+    grid[y][x + 1],
+  ]);
+}
+
+// levels[z - 1] is the grid that contains this grid as its middle tile, and
+// levels[z + 1] is the grid inside the middle tile of this grid
+function getRecursiveBugs(levels, x, y, z) {
+  let outer = levels[z - 1];
+  let inner = levels[z + 1];
+  let tiles = [];
   if (x === 2 && y === 2) return 0;
-  if (up) {
-    if (x === 0) result.push(up[2][1]);
-    if (y === 0) result.push(up[1][2]);
-    if (x === 4) result.push(up[2][3]);
-    if (y === 4) result.push(up[3][2]);
+  if (outer) {
+    // tiles on the edge are adjacent to a tile next to the middle of outer grid
+    if (x === 0) tiles.push(outer[2][1]);
+    if (y === 0) tiles.push(outer[1][2]);
+    if (x === 4) tiles.push(outer[2][3]);
+    if (y === 4) tiles.push(outer[3][2]);
   }
-  if (down) {
-    if (x === 2 && y === 1) result.push(...down[0]);
-    if (x === 2 && y === 3) result.push(...down[4]);
-    if (y === 2 && x === 1) result.push(...down.map(l => l[0]));
-    if (y === 2 && x === 3) result.push(...down.map(l => l[4]));
+  if (inner) {
+    // tiles next to the middle are adjacent to a whole edge of the inner grid
+    if (x === 2 && y === 1) tiles.push(...inner[0]);
+    if (x === 2 && y === 3) tiles.push(...inner[4]);
+    if (y === 2 && x === 1) tiles.push(...inner.map(line => line[0]));
+    if (y === 2 && x === 3) tiles.push(...inner.map(line => line[4]));
   }
-  return result.filter(x => x === "#").length + getBugs(lifez[z], x, y);
+  return countBugs(tiles) + getBugs(levels[z], x, y);
 }
 
 function calc(c, bugs) {
@@ -37,37 +45,39 @@ function calc(c, bugs) {
 }
 
 export function part1(input) {
-  let life = input.split("\n").map(line => line.split(""));
-  let memo = new Set();
+  let grid = input.split("\n").map(line => line.split(""));
+  let seen = new Set();
+  let layout = input;
 
-  while (!memo.has(life.map(line => line.join("")).join(""))) {
-    memo.add(life.map(line => line.join("")).join(""));
-    life = life.map((line, y) =>
-      line.map((c, x) => calc(c, getBugs(life, x, y))),
+  while (!seen.has(layout)) {
+    seen.add(layout);
+    grid = grid.map((line, y) =>
+      line.map((c, x) => calc(c, getBugs(grid, x, y))),
     );
+    layout = grid.map(line => line.join("")).join("\n");
   }
 
-  let chars = life.reduce((prev, line) => prev.concat(line), []);
-  let ratings = chars.map((x, i) => (x === "." ? 0 : 2 ** i));
+  let ratings = grid.flat().map((c, i) => (c === "#" ? 2 ** i : 0));
   return ratings.reduce((a, b) => a + b);
 }
 
 export function part2(input, minutes = 200) {
-  let level = input.split("\n").map(line => line.split(""));
-  let lifez = new Array(Math.ceil(minutes * 2.5)).fill().map(() => {
+  // bugs need two minutes to cross a grid from its edge to its middle (or the
+  // other way), so they spread at most one level in each direction per two
+  // minutes and this is the deepest level they can get to
+  let depth = Math.ceil(minutes / 2);
+  let levels = new Array(depth * 2 + 1).fill().map(() => {
     return new Array(5).fill().map(() => new Array(5).fill("."));
   });
-  lifez[Math.ceil(minutes * 1.25)] = level;
+  levels[depth] = input.split("\n").map(line => line.split(""));
 
   for (let i = 0; i < minutes; i++) {
-    lifez = lifez.map((life, z) =>
-      life.map((line, y) =>
-        line.map((c, x) => calc(c, getBugs2(lifez, x, y, z))),
+    levels = levels.map((grid, z) =>
+      grid.map((line, y) =>
+        line.map((c, x) => calc(c, getRecursiveBugs(levels, x, y, z))),
       ),
     );
   }
 
-  let lines = lifez.reduce((prev, life) => prev.concat(life), []);
-  let chars = lines.reduce((prev, line) => prev.concat(line), []);
-  return chars.filter(c => c === "#").length;
+  return countBugs(levels.flat(2));
 }

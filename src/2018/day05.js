@@ -1,15 +1,27 @@
-const u = x => x.toUpperCase();
 const abc = "abcdefghijklmnopqrstuvwxyz".split("");
-const kill = abc.reduce((arr, x) => arr.concat([x + u(x), u(x) + x]), []);
+
+// same type and opposite polarity, like "a" and "A"
+function reacts(a, b) {
+  return a !== b && a.toLowerCase() === b.toLowerCase();
+}
+
+// a single pass is enough: keep the units that survived so far in a stack,
+// and whenever the next unit reacts with the top of the stack both vanish,
+// which exposes the previous survivor to the units that follow
+function react(polymer) {
+  let stack = [];
+  for (let unit of polymer) {
+    if (stack.length > 0 && reacts(stack.at(-1), unit)) {
+      stack.pop();
+    } else {
+      stack.push(unit);
+    }
+  }
+  return stack;
+}
 
 export function part1(input) {
-  let len;
-  let remove = x => (input = input.replace(x, ""));
-  while (input.length !== len) {
-    len = input.length;
-    kill.forEach(remove);
-  }
-  return input.length;
+  return react(input).length;
 }
 
 export function part2(input) {

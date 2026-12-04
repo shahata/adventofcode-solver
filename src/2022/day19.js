@@ -15,6 +15,8 @@ function parse(input) {
   });
 }
 
+// instead of deciding what to do every minute, each step decides which robot
+// to build next and jumps ahead to the minute it is ready
 function best(blueprint, timeAvailable) {
   let queue = [
     {
@@ -24,25 +26,30 @@ function best(blueprint, timeAvailable) {
     },
   ];
   let max = 0;
+  // only one robot is built per minute, so there is no use in collecting more
+  // of a resource per minute than the most expensive robot costs
   let maxNeeded = [
-    //completely bogus heuristic
-    Math.max(...blueprint.map(cost => cost[0])) * 1.5,
-    Math.max(...blueprint.map(cost => cost[1])) * 1.5,
-    Math.max(...blueprint.map(cost => cost[2])) * 1.5,
+    Math.max(...blueprint.map(cost => cost[0])),
+    Math.max(...blueprint.map(cost => cost[1])),
+    Math.max(...blueprint.map(cost => cost[2])),
     Infinity,
   ];
   while (queue.length > 0) {
     let next = queue.pop();
     let { resources, robots, time } = next;
-    max = Math.max(max, resources[3] + robots[3] * time);
+    let geodes = resources[3] + robots[3] * time;
+    max = Math.max(max, geodes);
+    // even building a geode robot every minute from now on will not be enough
+    if (geodes + (time * (time - 1)) / 2 <= max) continue;
 
     blueprint.forEach((requirements, robotType) => {
+      if (robots[robotType] >= maxNeeded[robotType]) return;
       let buildTime = 1;
       requirements.forEach((cost, r) => {
         let timeForResource = Math.ceil((cost - resources[r]) / robots[r]);
         if (cost > 0) buildTime = Math.max(buildTime, timeForResource + 1);
       });
-      if (buildTime < time && resources[robotType] <= maxNeeded[robotType]) {
+      if (buildTime < time) {
         let nextResources = [...resources];
         let nextRobots = [...robots];
         requirements.forEach((cost, r) => {

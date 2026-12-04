@@ -1,3 +1,5 @@
+const CLOCK_SIGNAL = "01".repeat(50);
+
 const ops = {
   cpy: (src, register) => state =>
     (state[register] = state[src] === undefined ? +src : state[src]),
@@ -12,7 +14,10 @@ const ops = {
       state.index += distance - 1;
     }
   },
-  out: register => state => (state.out += state[register]),
+  out: register => state => {
+    state.out += state[register];
+    state.valid = CLOCK_SIGNAL.startsWith(state.out);
+  },
 };
 
 function toReducer(str) {
@@ -24,8 +29,14 @@ function toReducer(str) {
   };
 }
 
+// We can't wait forever, so the signal is considered a clock signal once its
+// first 100 values are right. We stop as soon as a wrong value is transmitted.
 function run(commands, state) {
-  while (commands.length > state.index && state.out.length < 100) {
+  while (
+    commands.length > state.index &&
+    state.out.length < CLOCK_SIGNAL.length &&
+    state.valid
+  ) {
     commands[state.index](state);
   }
   return state;
@@ -33,10 +44,10 @@ function run(commands, state) {
 
 export function part1(input) {
   let commands = input.split("\n").map(toReducer);
-  let a = 0;
+  let a = 1;
   while (
-    run(commands, { a, b: 0, c: 0, d: 0, index: 0, out: "" }).out !==
-    "0101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101"
+    run(commands, { a, b: 0, c: 0, d: 0, index: 0, out: "", valid: true })
+      .out !== CLOCK_SIGNAL
   ) {
     a++;
   }

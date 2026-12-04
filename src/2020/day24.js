@@ -1,46 +1,46 @@
 import { gol } from "../utils/game-of-life.js";
 
-let go = {
-  w: ({ x, y }) => ({ x: x - 1, y }),
-  e: ({ x, y }) => ({ x: x + 1, y }),
-  nw: ({ x, y }) => ({ x: x - 0.5, y: y - 1 }),
-  ne: ({ x, y }) => ({ x: x + 0.5, y: y - 1 }),
-  sw: ({ x, y }) => ({ x: x - 0.5, y: y + 1 }),
-  se: ({ x, y }) => ({ x: x + 0.5, y: y + 1 }),
-};
+const days = 100;
 
 function parse(input) {
   let instructions = input
     .split("\n")
     .map(line => line.match(/(w|e|nw|ne|sw|se)/g));
+  // a tile is stored as a single number, x + y * width, where a step east or
+  // west changes x by 2 and a diagonal step changes both x and y by 1.
+  // x stays within 2 * (longest path + one more tile per day) to each side,
+  // so with this width two different tiles never get the same number
+  let longest = Math.max(...instructions.map(x => x.length));
+  let width = 4 * (longest + days + 1) + 1;
+  let steps = {
+    w: -2,
+    e: 2,
+    nw: -1 - width,
+    ne: 1 - width,
+    sw: -1 + width,
+    se: 1 + width,
+  };
+
   let map = new Map();
-  instructions.forEach(x => {
-    let position = { x: 0, y: 0 };
-    x.forEach(direction => (position = go[direction](position)));
-    let key = `${position.x},${position.y}`;
-    map.set(key, !map.get(key));
+  instructions.forEach(directions => {
+    let tile = 0;
+    directions.forEach(direction => (tile += steps[direction]));
+    map.set(tile, !map.get(tile));
   });
-  return map;
+  return { map, steps: Object.values(steps) };
 }
 
 export function part1(input) {
-  let map = parse(input);
-  return [...map.values()].filter(x => x).length;
-}
-
-function neighbors(key) {
-  let [x, y] = key.split(",").map(Number);
-  return Object.values(go)
-    .map(f => f({ x, y }))
-    .map(p => `${p.x},${p.y}`);
+  let { map } = parse(input);
+  return [...map.values()].filter(black => black).length;
 }
 
 export function part2(input) {
-  let map = parse(input);
+  let { map, steps } = parse(input);
   return gol(
     map,
-    neighbors,
-    (current, active) => (current && active === 1) || active === 2,
-    100,
+    tile => steps.map(step => tile + step),
+    (black, neighbors) => (black && neighbors === 1) || neighbors === 2,
+    days,
   ).count;
 }

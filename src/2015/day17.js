@@ -1,23 +1,21 @@
 export function day(input, fill = 150) {
   let boxes = input.split("\n").map(Number);
-  let result = new Array(boxes.length).fill(0);
-  let pad = result.join("");
+  // result[n] = number of combinations that use exactly n boxes
+  let result = new Array(boxes.length + 1).fill(0);
 
-  for (let i = 2 ** boxes.length - 1; i > 0; i--) {
-    let select = (pad + i.toString(2))
-      .slice(-boxes.length)
-      .split("")
-      .map(Number);
-    if (
-      select.map((x, index) => x * boxes[index]).reduce((sum, x) => sum + x) ===
-      fill
-    ) {
-      result[select.filter(x => x).length - 1]++;
+  // each box is either used or not, stop as soon as we overfill
+  function count(index, left, used) {
+    if (left === 0) {
+      result[used]++;
+    } else if (left > 0 && index < boxes.length) {
+      count(index + 1, left - boxes[index], used + 1);
+      count(index + 1, left, used);
     }
   }
+  count(0, fill, 0);
 
   return {
     part1: result.reduce((sum, x) => sum + x),
-    part2: result.filter(x => x).shift(),
+    part2: result.find(x => x > 0),
   };
 }

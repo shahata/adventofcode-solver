@@ -1,5 +1,8 @@
-function mark(points, x, y) {
-  points[`${x},${y}`] = (points[`${x},${y}`] || 0) + 1;
+function parse(input) {
+  return input.split("\n").map(line => {
+    let [from, to] = line.split(" -> ").map(x => x.split(",").map(Number));
+    return { from, to };
+  });
 }
 
 function direction(a, b) {
@@ -7,26 +10,25 @@ function direction(a, b) {
 }
 
 export function part1(input, diagonal = false) {
-  let lines = input.split("\n").map(line => {
-    let [from, to] = line.split(" -> ").map(x => x.split(",").map(Number));
-    return { from, to };
-  });
-
-  let points = {};
+  let lines = parse(input);
+  let size = Math.max(...lines.flatMap(line => [...line.from, ...line.to])) + 1;
+  // how many lines cover each point, as a flat grid indexed by y * size + x
+  // (much faster than an object with a key for every point)
+  let points = new Uint16Array(size * size);
   for (let line of lines) {
-    let [i, j] = line.from;
-    let iDirection = direction(i, line.to[0]);
-    let jDirection = direction(j, line.to[1]);
-    if (diagonal || iDirection === 0 || jDirection === 0) {
-      while (i !== line.to[0] || j !== line.to[1]) {
-        mark(points, i, j);
-        i += iDirection;
-        j += jDirection;
+    let [x, y] = line.from;
+    let xDirection = direction(x, line.to[0]);
+    let yDirection = direction(y, line.to[1]);
+    if (diagonal || xDirection === 0 || yDirection === 0) {
+      while (x !== line.to[0] || y !== line.to[1]) {
+        points[y * size + x]++;
+        x += xDirection;
+        y += yDirection;
       }
-      mark(points, line.to[0], line.to[1]);
+      points[y * size + x]++;
     }
   }
-  return Object.values(points).filter(x => x > 1).length;
+  return points.filter(count => count > 1).length;
 }
 
 export function part2(input) {

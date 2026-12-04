@@ -1,43 +1,42 @@
-function parse(input, length) {
-  let regexp = /^(s|x|p)([^/]*)\/?([^/]*)$/;
-  let rebuild = arr => [arr[0], arr[3], arr[2], arr[1], arr[4]].join("");
-  let swap = (a, b) => new RegExp(`^(.{${a}})(.)(.{${b - a - 1}})(.)(.*)$`);
-  let ops = {
-    x: (str, regexp) => rebuild(str.match(regexp).slice(1)),
-    p: (str, [a, b]) => {
-      let [i, j] = [str.indexOf(a), str.indexOf(b)].sort((a, b) => a - b);
-      return rebuild(str.match(swap(i, j)).slice(1));
-    },
-    s: (str, regexp) => str.match(regexp).slice(1).reverse().join(""),
-  };
-  let params = {
-    x: (a, b) => swap(...[+a, +b].sort((a, b) => a - b)),
-    p: (a, b) => [a, b],
-    s: a => new RegExp(`^(.*)(.{${+a % length}})$`),
-  };
-  return input
-    .split(",")
-    .map(x => x.match(regexp).slice(1))
-    .map(cmd => {
-      let op = ops[cmd[0]];
-      let args = params[cmd[0]](cmd[1], cmd[2]);
-      return { op, args };
-    });
+function parse(input) {
+  return input.split(",").map(move => {
+    let [a, b] = move.slice(1).split("/");
+    if (move[0] === "s") return { type: "spin", size: +a };
+    if (move[0] === "x") return { type: "exchange", a: +a, b: +b };
+    return { type: "partner", a, b };
+  });
 }
 
-function dance(order, commands) {
-  return commands.reduce((x, { op, args }) => op(x, args), order);
+function swap(programs, i, j) {
+  [programs[i], programs[j]] = [programs[j], programs[i]];
+}
+
+function dance(order, moves) {
+  let programs = order.split("");
+  for (let move of moves) {
+    if (move.type === "spin") {
+      let moved = programs.splice(programs.length - move.size);
+      programs.unshift(...moved);
+    } else if (move.type === "exchange") {
+      swap(programs, move.a, move.b);
+    } else {
+      swap(programs, programs.indexOf(move.a), programs.indexOf(move.b));
+    }
+  }
+  return programs.join("");
 }
 
 export function part1(input, order = "abcdefghijklmnop") {
-  return dance(order, parse(input, order.length));
+  return dance(order, parse(input));
 }
 
 export function part2(input, order = "abcdefghijklmnop", times = 1e9) {
-  let commands = parse(input, order.length);
+  let commands = parse(input);
   let memory = {};
   let i;
   for (i = 0; i < times; i++) {
+    // the orders start repeating after a few dances, so once we see an order
+    // again we skip as many whole loops as fit in the dances that are left
     if (memory[order]) {
       let loop = i - memory[order];
       i += times - (times % loop);

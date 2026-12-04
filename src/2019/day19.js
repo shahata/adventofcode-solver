@@ -1,28 +1,30 @@
 import { execute } from "./day09.js";
 
-function check(input, { x, y }) {
+// the program checks a single point and halts, so every check runs a fresh
+// copy of it
+function isPulled(program, x, y) {
   let output;
-  let current = 0;
-  function read() {
-    current++;
-    return current % 2 === 1 ? x : y;
-  }
-
-  let user = { input: read, output: x => (output = x), base: 0 };
-  let ops = input.split(",").map(Number);
+  let coordinates = [x, y];
+  let user = {
+    input: () => coordinates.shift(),
+    output: x => (output = x),
+    base: 0,
+  };
+  let memory = program.slice();
   let ip = 0;
 
-  while (ops[ip] % 100 !== 99) {
-    ip = execute(ops, ip, user);
+  while (memory[ip] % 100 !== 99) {
+    ip = execute(memory, ip, user);
   }
   return output === 1;
 }
 
 export function part1(input) {
+  let program = input.split(",").map(Number);
   let count = 0;
   for (let x = 0; x < 50; x++) {
     for (let y = 0; y < 50; y++) {
-      if (check(input, { x, y })) {
+      if (isPulled(program, x, y)) {
         count++;
       }
     }
@@ -30,20 +32,22 @@ export function part1(input) {
   return count;
 }
 
+// follow the left edge of the beam down, row by row, treating each point on it
+// as the bottom left corner of the square. the beam only gets wider, so the
+// square fits as soon as its top right corner is inside the beam as well.
+// the left edge only moves right when going down, so there is no need to
+// search for it from the start of each row (this far from the emitter there
+// are no more rows that the beam skips)
 export function part2(input) {
-  let point = { x: 0, y: 5 };
-  while (point) {
-    while (!check(input, point)) {
-      point.x++;
+  let program = input.split(",").map(Number);
+  let size = 100;
+  let x = 0;
+  for (let y = size - 1; ; y++) {
+    while (!isPulled(program, x, y)) {
+      x++;
     }
-
-    let next = { x: point.x, y: point.y + 1 };
-    while (check(input, point)) {
-      point.x++;
+    if (isPulled(program, x + size - 1, y - size + 1)) {
+      return x * 10000 + (y - size + 1);
     }
-    if (point.x >= 100 && check(input, { x: point.x - 100, y: point.y + 99 })) {
-      return (point.x - 100) * 10000 + point.y;
-    }
-    point = next;
   }
 }

@@ -5,28 +5,21 @@ function parse(input) {
   });
 }
 
-function severity(scanners, t = 0) {
-  return scanners.reduce((total, scanner) => {
-    if ((t + scanner.depth) % (scanner.range + scanner.range - 2) === 0) {
-      return Math.max(0, total) + scanner.depth * scanner.range;
-    } else {
-      return total;
-    }
-  }, -1);
-}
-
-function solve(scanners) {
-  let i = 0;
-  while (severity(scanners, i) !== -1) {
-    i++;
-  }
-  return i;
+// we reach a layer `depth` picoseconds after leaving, and its scanner is back
+// at the top every `2 * (range - 1)` picoseconds (going down and up again)
+function caught({ depth, range }, delay) {
+  return (delay + depth) % (2 * (range - 1)) === 0;
 }
 
 export function part1(input) {
-  return severity(parse(input));
+  return parse(input)
+    .filter(scanner => caught(scanner, 0))
+    .reduce((total, { depth, range }) => total + depth * range, 0);
 }
 
 export function part2(input) {
-  return solve(parse(input));
+  let scanners = parse(input);
+  let delay = 0;
+  while (scanners.some(scanner => caught(scanner, delay))) delay++;
+  return delay;
 }

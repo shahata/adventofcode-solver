@@ -1,26 +1,34 @@
-function cook(check) {
+// keeps adding recipes to the scoreboard until `isDone(board)` says to stop
+function cook(isDone) {
+  let board = [3, 7];
   let [elf1, elf2] = [0, 1];
-  let board = [3, 7, 1, 0];
-  while (check(board)) {
+  while (!isDone(board)) {
+    let sum = board[elf1] + board[elf2];
+    if (sum >= 10) board.push(1); // two scores of 0-9 sum to at most 18
+    board.push(sum % 10);
     elf1 = (elf1 + board[elf1] + 1) % board.length;
     elf2 = (elf2 + board[elf2] + 1) % board.length;
-    let newRecipes = String(board[elf1] + board[elf2]).split("");
-    board.push(...newRecipes.map(Number));
   }
   return board;
 }
 
 export function part1(input) {
   let count = +input;
-  let board = cook(board => board.length < count + 10);
+  let board = cook(board => board.length >= count + 10);
   return board.slice(count, count + 10).join("");
 }
 
 export function part2(input) {
-  let suffix = "";
-  let board = cook(board => {
-    suffix = board.slice(-1 * input.length - 1).join("");
-    return !suffix.includes(input);
+  let digits = input.split("").map(Number);
+  let found;
+  cook(board => {
+    // a round adds one or two recipes, so the digits we look for
+    // may end at the last recipe or at the one before it
+    let last = board.length - digits.length;
+    found = [last - 1, last].find(start =>
+      digits.every((digit, i) => board[start + i] === digit),
+    );
+    return found !== undefined;
   });
-  return board.length - input.length + suffix.indexOf(input) - 1;
+  return found;
 }

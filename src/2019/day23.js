@@ -3,16 +3,16 @@ import { execute } from "./day09.js";
 function run(input, network, id) {
   let next = { id: "x", x: "y", y: "id" };
   let outputState = "id";
-  let inputState = "id";
+  let waiting = false;
   let sendId;
 
   function read() {
     let packet = network[id].packets.shift();
     if (packet) {
-      inputState = next[packet.type];
       return packet.value;
     } else {
       network[id].idle++;
+      waiting = true;
       return -1;
     }
   }
@@ -29,12 +29,16 @@ function run(input, network, id) {
   }
 
   let user = { input: read, output: write, base: 0 };
-  let ops = input.split(",").map(Number);
+  let memory = input.split(",").map(Number);
   let ip = 0;
+  // run until the computer tries to receive a packet when there is none, so
+  // the other computers get their turn (it never stops between the x and the
+  // y of a packet, since both are queued before the receiver runs again)
   return () => {
-    do {
-      ip = execute(ops, ip, user);
-    } while (outputState !== "id" || inputState === "y");
+    waiting = false;
+    while (!waiting) {
+      ip = execute(memory, ip, user);
+    }
   };
 }
 
@@ -56,6 +60,8 @@ export function part1(input) {
   return network[255].packets.pop().value;
 }
 
+// a computer is considered idle after it tried to receive a packet more than
+// 100 times in a row and got nothing, without sending any packet in between
 export function part2(input) {
   let prev1, prev2;
   let network = init(input);

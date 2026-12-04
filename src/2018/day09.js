@@ -1,47 +1,48 @@
-function add(value, position) {
-  let newItem = { value };
-  newItem.next = position ? position.next : newItem;
-  newItem.prev = position || newItem;
-  if (position) {
-    position.next.prev = newItem;
-    position.next = newItem;
-  }
-  return newItem;
+function parse(input) {
+  let [, players, lastMarble] = input
+    .match(/(\d+) players; last marble is worth (\d+)/)
+    .map(Number);
+  return { players, lastMarble };
 }
 
-function remove(position) {
-  position.prev.next = position.next;
-  position.next.prev = position.prev;
-  return position;
+// The circle is a doubly linked list, which makes inserting and removing a
+// marble anywhere a constant time operation. Since every marble is a unique
+// number, next[m] and prev[m] hold the marbles clockwise and counter-clockwise
+// of marble m (much faster than millions of linked objects).
+function play(players, lastMarble) {
+  let next = new Uint32Array(lastMarble + 1);
+  let prev = new Uint32Array(lastMarble + 1);
+  let score = new Array(players).fill(0);
+  let current = 0;
+
+  for (let marble = 1; marble <= lastMarble; marble++) {
+    if (marble % 23 === 0) {
+      let removed = current;
+      for (let i = 0; i < 7; i++) removed = prev[removed];
+      next[prev[removed]] = next[removed];
+      prev[next[removed]] = prev[removed];
+      // players take turns, so marble m is always played by player m % players
+      score[marble % players] += marble + removed;
+      current = next[removed];
+    } else {
+      let before = next[current];
+      let after = next[before];
+      next[before] = marble;
+      prev[marble] = before;
+      next[marble] = after;
+      prev[after] = marble;
+      current = marble;
+    }
+  }
+  return Math.max(...score);
 }
 
 export function part1(input) {
-  let [, players, lastMarble] = input
-    .match(/(\d+) players; last marble is worth (\d+)/)
-    .map(Number);
-
-  let score = new Map();
-  let player = 0;
-  let marble = 1;
-  let pointer = add(0);
-
-  while (marble <= lastMarble) {
-    if (marble % 23 === 0) {
-      pointer = remove(pointer.prev.prev.prev.prev.prev.prev.prev);
-      score.set(player, (score.get(player) || 0) + marble + pointer.value);
-      pointer = pointer.next;
-    } else {
-      pointer = add(marble, pointer.next);
-    }
-    marble++;
-    player = (player + 1) % players;
-  }
-  return Math.max(...Array.from(score.values()));
+  let { players, lastMarble } = parse(input);
+  return play(players, lastMarble);
 }
 
 export function part2(input) {
-  let [, players, lastMarble] = input
-    .match(/(\d+) players; last marble is worth (\d+)/)
-    .map(Number);
-  return part1(`${players} players; last marble is worth ${lastMarble * 100}`);
+  let { players, lastMarble } = parse(input);
+  return play(players, lastMarble * 100);
 }

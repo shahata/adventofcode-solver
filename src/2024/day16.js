@@ -1,3 +1,5 @@
+import { PriorityQueue } from "@datastructures-js/priority-queue";
+
 function parse(input) {
   let map = input.split("\n").map(line => line.split(""));
   let y = map.findIndex(line => line.includes("S"));
@@ -22,38 +24,56 @@ function getNeighbors(map, current) {
     .filter(n => map[n.y]?.[n.x] !== "#")
     .map(n => ({
       ...n,
-      path: current.path.union(new Set([`${n.x},${n.y}`])),
+      from: [current],
       score: current.score + (n.direction !== current.direction ? 1001 : 1),
     }));
   return neighbors;
 }
 
+// Dijkstra over (tile, direction) states. Each state remembers all the states
+// it can be reached from with its lowest score, so once the end is reached we
+// can walk back from it along every one of the best paths.
 export function solve(input) {
   let key = p => `${p.x},${p.y},${p.direction}`;
   let { map, start, end } = parse(input);
-  let curr = { ...start, score: 0, path: new Set([`${start.x},${start.y}`]) };
-  let queue = [curr];
+  let curr = { ...start, score: 0, from: [] };
+  let queue = new PriorityQueue((a, b) => a.score - b.score);
   let visited = new Map([[key(curr), curr]]);
   let score = Infinity;
-  let tiles;
-  while (queue.length > 0) {
-    curr = queue.shift();
+  let trail = [];
+  queue.enqueue(curr);
+  while (queue.size() > 0) {
+    curr = queue.dequeue();
+    if (curr.score > score) break;
+    if (visited.get(key(curr)) !== curr) continue; // found a better way since
     if (curr.x === end.x && curr.y === end.y) {
-      if (curr.score < score) tiles = curr.path.size;
-      score = Math.min(score, curr.score);
+      score = curr.score;
+      trail.push(curr);
       continue;
     }
     getNeighbors(map, curr).forEach(n => {
       let prev = visited.get(key(n));
       if (!prev || prev.score > n.score) {
-        queue.push(n);
+        queue.enqueue(n);
         visited.set(key(n), n);
       } else if (prev.score === n.score) {
-        prev.path = prev.path.union(n.path);
+        prev.from.push(curr);
       }
     });
   }
-  return { score, tiles };
+
+  let tiles = new Set();
+  let seen = new Set(trail);
+  while (trail.length > 0) {
+    curr = trail.pop();
+    tiles.add(`${curr.x},${curr.y}`);
+    for (let prev of curr.from) {
+      if (seen.has(prev)) continue;
+      seen.add(prev);
+      trail.push(prev);
+    }
+  }
+  return { score, tiles: tiles.size };
 }
 
 export function part1(input) {
