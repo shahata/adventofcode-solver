@@ -1,7 +1,9 @@
-function check(chunks, i) {
-  for (let j = 0; j < i; j++) {
-    let arr = chunks.map(chunk => chunk[j] || "?").filter(c => c !== "?");
-    if (arr.some(c => c !== arr[0])) return false;
+// True if repeating a sequence of this length can print the barcode: all the
+// known colors that land on the same position of the sequence must agree.
+function canRepeat(chunks, length) {
+  for (let j = 0; j < length; j++) {
+    let colors = chunks.map(chunk => chunk[j]).filter(c => c && c !== "?");
+    if (colors.some(c => c !== colors[0])) return false;
   }
   return true;
 }
@@ -10,10 +12,11 @@ export function part1(input) {
   let lines = input.split("\n");
   let result = 0;
   for (let line of lines) {
-    for (let i = 1; i <= line.length; i++) {
-      const chunks = line.match(new RegExp(`.{1,${i}}`, "g")) || []; //?
-      if (check(chunks, i)) {
-        result += i;
+    for (let length = 1; length <= line.length; length++) {
+      // cut the barcode into pieces of this length (the last may be shorter)
+      let chunks = line.match(new RegExp(`.{1,${length}}`, "g"));
+      if (canRepeat(chunks, length)) {
+        result += length;
         break;
       }
     }
