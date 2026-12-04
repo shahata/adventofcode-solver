@@ -26,7 +26,7 @@ function server() {
   ) {
     return "https://localhost";
   } else {
-    return "https://aoc.deno.dev";
+    return "https://aoc.shahar-talmi.workers.dev";
   }
 }
 
