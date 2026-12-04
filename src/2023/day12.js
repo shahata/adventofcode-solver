@@ -1,33 +1,33 @@
-import { memoize } from "../utils/memoize.js";
-
-function advance(options, char) {
-  let { len, groups, i, left } = options;
-  let update = {};
-  if (char === "#") update = { len: len + 1, left: left - 1 };
-  else if (len > 0) update = { len: 0, groups: [...groups, len] };
-  return { ...options, ...update, i: i + 1 };
-}
-
-let solve = memoize((pattern, counts, options) => {
-  options = options || { groups: [], len: 0, i: 0 };
-  options.left = options.left ?? counts.reduce((a, b) => a + b, 0);
-
-  if (options.i >= pattern.length) {
-    if (options.len > 0) options.groups = [...options.groups, options.len];
-    if (options.groups.length !== counts.length) return 0;
-    return options.groups.every((x, i) => x === counts[i]) ? 1 : 0;
-  } else {
-    if (options.groups.some((x, i) => x !== counts[i])) return 0;
-    if (options.len > counts[options.groups.length]) return 0;
-    if (options.left > pattern.length - options.i) return 0;
+function solve(pattern, counts) {
+  // can a group of damaged springs be exactly at pattern[i..i+length)?
+  function fits(i, length) {
+    if (i + length > pattern.length) return false;
+    if (pattern.slice(i, i + length).includes(".")) return false;
+    return pattern[i + length] !== "#";
   }
 
-  let result = 0;
-  let c = pattern[options.i];
-  if (c !== "#") result += solve(pattern, counts, advance(options, "."));
-  if (c !== ".") result += solve(pattern, counts, advance(options, "#"));
-  return result;
-});
+  // the number of ways to arrange the groups counts[group..] in pattern[i..]
+  // the same question is asked over and over, so answers are kept in a memo
+  let memo = new Map();
+  function arrangements(i, group) {
+    if (i >= pattern.length) return group === counts.length ? 1 : 0;
+    let key = `${i},${group}`;
+    if (memo.has(key)) return memo.get(key);
+
+    let result = 0;
+    // this spring is operational, move on to the next one
+    if (pattern[i] !== "#") result += arrangements(i + 1, group);
+    // this spring is damaged, so the next group starts here, skip the whole
+    // group and the operational spring which must come right after it
+    if (pattern[i] !== "." && group < counts.length && fits(i, counts[group])) {
+      result += arrangements(i + counts[group] + 1, group + 1);
+    }
+    memo.set(key, result);
+    return result;
+  }
+
+  return arrangements(0, 0);
+}
 
 export function part1(input) {
   return input
@@ -41,16 +41,14 @@ export function part1(input) {
 }
 
 export function part2(input) {
-  let x = input
+  return input
     .split("\n")
     .map(line => {
       let [pattern, counts] = line.split(" ");
-      pattern = new Array(5).fill().map(() => pattern);
-      counts = new Array(5).fill().map(() => counts);
-      pattern = pattern.join("?");
-      counts = counts.join(",").split(",").map(Number);
+      pattern = new Array(5).fill(pattern).join("?");
+      counts = new Array(5).fill(counts).join(",");
+      counts = counts.split(",").map(Number);
       return solve(pattern, counts);
     })
     .reduce((a, b) => a + b);
-  return x;
 }

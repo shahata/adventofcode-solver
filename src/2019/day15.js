@@ -1,74 +1,80 @@
 import { execute } from "./day09.js";
 
-function getNeighbors(current) {
-  return [
-    { ...current, x: current.x, y: current.y + 1 }, //north=1
-    { ...current, x: current.x, y: current.y - 1 }, //south=2
-    { ...current, x: current.x - 1, y: current.y }, //west=3
-    { ...current, x: current.x + 1, y: current.y }, //east=4
-  ];
-}
+const WALL = 0;
+const OXYGEN = 2;
 
-function solve(map, src, dest) {
-  let max = 0;
-  let complete = true;
-  let queue = [{ x: src.x, y: src.y, distance: 0 }];
-  let visited = new Set();
-  while (queue.length) {
-    let next = queue.shift();
-    visited.add(`${next.x},${next.y}`);
-    max = next.distance;
-    if (next.x === dest.x && next.y === dest.y) {
-      return { max, distance: next.distance, complete };
-    }
-    let neighbors = getNeighbors({ ...next, distance: next.distance + 1 });
-    complete = complete && neighbors.every(p => map[`${p.x},${p.y}`] >= 0);
-    let filtered = neighbors
-      .filter(p => map[`${p.x},${p.y}`] > 0)
-      .filter(p => !visited.has(`${p.x},${p.y}`));
-    queue = queue.concat(filtered);
-  }
-  return { max, distance: Infinity, complete };
-}
+// the movement commands, each with the command that undoes it
+const moves = [
+  { command: 1, back: 2, dx: 0, dy: -1 }, //north
+  { command: 2, back: 1, dx: 0, dy: 1 }, //south
+  { command: 3, back: 4, dx: -1, dy: 0 }, //west
+  { command: 4, back: 3, dx: 1, dy: 0 }, //east
+];
 
-function createMap(input, map) {
-  let oxygen, done;
-  let output = 1;
-  let current = { x: 0, y: -1, direction: 1 };
-  let step = current => getNeighbors(current)[current.direction - 1];
-
-  function move() {
-    let next = step(current);
-    map[`${next.x},${next.y}`] = output;
-    current = output === 0 ? current : next;
-    done = oxygen ? true : false; //make one more move after oxygen discovered
-    oxygen = output === 2 ? current : oxygen;
-    current.direction = Math.floor(Math.random() * 4) + 1;
-    return current.direction;
-  }
-
-  let user = { input: move, output: x => (output = x), base: 0 };
-  let ops = input.split(",").map(Number);
+// returns a function that sends a movement command to the droid and returns
+// the status code it replies with
+function createDroid(input) {
+  let command, status;
+  let user = { input: () => command, output: x => (status = x), base: 0 };
+  let memory = input.split(",").map(Number);
   let ip = 0;
 
-  while (!done) {
-    ip = execute(ops, ip, user);
+  return nextCommand => {
+    command = nextCommand;
+    status = undefined;
+    while (status === undefined) {
+      ip = execute(memory, ip, user);
+    }
+    return status;
+  };
+}
+
+// walk the droid through the whole area (depth first), trying every unknown
+// neighbor of each location and stepping back after exploring what is behind it
+function explore(droid, map, x, y) {
+  for (let { command, back, dx, dy } of moves) {
+    let key = `${x + dx},${y + dy}`;
+    if (!map.has(key)) {
+      let status = droid(command);
+      map.set(key, status);
+      if (status !== WALL) {
+        explore(droid, map, x + dx, y + dy);
+        droid(back);
+      }
+    }
   }
-  return oxygen;
+}
+
+function createMap(input) {
+  let map = new Map([["0,0", 1]]);
+  explore(createDroid(input), map, 0, 0);
+  let [oxygen] = map.entries().find(([, status]) => status === OXYGEN);
+  return { map, oxygen };
+}
+
+// fewest steps from the source to every location that can be reached from it
+function getDistances(map, src) {
+  let distances = new Map([[src, 0]]);
+  let queue = [src];
+  for (let current of queue) {
+    let [x, y] = current.split(",").map(Number);
+    for (let { dx, dy } of moves) {
+      let key = `${x + dx},${y + dy}`;
+      if (map.get(key) !== WALL && !distances.has(key)) {
+        distances.set(key, distances.get(current) + 1);
+        queue.push(key);
+      }
+    }
+  }
+  return distances;
 }
 
 export function part1(input) {
-  let map = {};
-  let dest = createMap(input, map);
-  return solve(map, { x: 0, y: 0 }, dest).distance;
+  let { map, oxygen } = createMap(input);
+  return getDistances(map, "0,0").get(oxygen);
 }
 
 export function part2(input) {
-  let map = {};
-  let result;
-  do {
-    let src = createMap(input, map);
-    result = solve(map, src, { x: Infinity, y: Infinity });
-  } while (!result.complete);
-  return result.max;
+  let { map, oxygen } = createMap(input);
+  return Math.max(...getDistances(map, oxygen).values());
 }

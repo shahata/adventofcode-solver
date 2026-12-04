@@ -1,58 +1,50 @@
-function drop(pit, x, y) {
-  let queue = [{ x, y }];
-  let visited = new Set();
-  let add = ({ x, y }) => {
-    if (!visited.has(`${x},${y}`)) {
-      queue.push({ x, y });
-      visited.add(`${x},${y}`);
-    }
-  };
-  while (queue.length > 0) {
-    let next = queue.shift();
-    pit[next.y][next.x] = "|";
-    if (pit[next.y + 1] && pit[next.y + 1][next.x] === ".") {
-      add({ x: next.x, y: next.y + 1 });
-    } else if (pit[next.y + 1] && pit[next.y + 1][next.x] !== "|") {
-      if (pit[next.y][next.x - 1] === ".") {
-        add({ x: next.x - 1, y: next.y });
-      }
-      if (pit[next.y][next.x + 1] === ".") {
-        add({ x: next.x + 1, y: next.y });
-      }
-    }
-  }
-  pit.forEach((line, y) => {
-    let start;
-    for (let x = 0; x < line.length; x++) {
-      if (line[x] === "#" && start !== undefined) {
-        for (let i = start; i < x; i++) {
-          line[i] = "~";
-        }
-      }
-      if (line[x] === "|" && pit[y + 1] && pit[y + 1][x] !== "|") {
-        start = line[x - 1] === "#" ? x : start;
-      } else {
-        start = undefined;
-      }
-    }
-  });
-  return {
-    wet: pit.reduce((sum, line) => sum + line.filter(x => x === "|").length, 0),
-    dry: pit.reduce((sum, line) => sum + line.filter(x => x === "~").length, 0),
-  };
+// water can rest on clay and on water that has already settled
+function isSupported(pit, x, y) {
+  let below = pit[y + 1]?.[x];
+  return below === "#" || below === "~";
 }
 
-function fill(pit, base) {
-  let count = {},
-    newCount = { wet: 0, dry: 0 };
-  while (count.wet !== newCount.wet || count.dry !== newCount.dry) {
-    count = newCount;
-    pit.forEach(
-      (line, i) => (pit[i] = line.join("").replace(/\|/g, ".").split("")),
-    );
-    newCount = drop(pit, 500 - base.x, 0);
+// follows the water sideways from x until it hits clay (blocked)
+// or reaches a square with nothing to hold it (where it falls down)
+function spread(pit, x, y, direction) {
+  while (pit[y][x + direction] !== "#" && isSupported(pit, x, y)) {
+    x += direction;
   }
-  return newCount;
+  return { x, blocked: isSupported(pit, x, y) };
+}
+
+// water enters the square at x,y from above
+function flow(pit, x, y) {
+  if (pit[y][x] !== ".") return; // water was already here
+  while (pit[y + 1]?.[x] === ".") {
+    pit[y][x] = "|";
+    y++;
+  }
+  pit[y][x] = "|";
+  // fell off the bottom or joined water that is already flowing
+  if (!isSupported(pit, x, y)) return;
+
+  // the water landed on something: it spreads to both sides. as long as it is
+  // blocked by clay on both sides it settles and the level rises by one row
+  // (up to the top of the pit, rows above it are not counted anyway)
+  while (y >= 0) {
+    let left = spread(pit, x, y, -1);
+    let right = spread(pit, x, y, +1);
+    let settles = left.blocked && right.blocked;
+    for (let i = left.x; i <= right.x; i++) {
+      pit[y][i] = settles ? "~" : "|";
+    }
+    if (!settles) {
+      if (!left.blocked) flow(pit, left.x, y + 1);
+      if (!right.blocked) flow(pit, right.x, y + 1);
+      return;
+    }
+    y--;
+  }
+}
+
+function count(pit, type) {
+  return pit.reduce((sum, row) => sum + row.filter(x => x === type).length, 0);
 }
 
 export function day(input) {
@@ -61,13 +53,7 @@ export function day(input) {
   let lines = input.split("\n").map(x => {
     let result = x.match(/^([xy])=(\d+), ([xy])=(\d+)\.\.(\d+)$/);
     let [, axis, num, rangeAxis, from, to] = result;
-    return {
-      axis,
-      num: +num,
-      rangeAxis,
-      from: +from,
-      to: +to,
-    };
+    return { axis, num: +num, rangeAxis, from: +from, to: +to };
   });
   lines.forEach(line => {
     base[line.axis] = Math.min(base[line.axis], line.num);
@@ -75,8 +61,10 @@ export function day(input) {
     end[line.axis] = Math.max(end[line.axis], line.num);
     end[line.rangeAxis] = Math.max(end[line.rangeAxis], line.to);
   });
+  // leave room for water to flow down along the outermost veins of clay
   base.x--;
   end.x++;
+  // the pit has only the rows we need to count (smallest to largest y)
   let pit = new Array(end.y - base.y + 1)
     .fill()
     .map(() => new Array(end.x - base.x + 1).fill("."));
@@ -91,7 +79,8 @@ export function day(input) {
       }
     }
   });
-  let result = fill(pit, base);
-  // console.log(pit.map(x => x.join('')).join('\n'));
-  return { part1: result.wet + result.dry, part2: result.dry };
+  flow(pit, 500 - base.x, 0);
+  let flowing = count(pit, "|");
+  let settled = count(pit, "~");
+  return { part1: flowing + settled, part2: settled };
 }

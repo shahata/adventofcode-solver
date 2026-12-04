@@ -1,52 +1,48 @@
-export function day(input) {
-  function add(digits, param, i) {
-    i = i || 0;
-    if (i < digits.length) {
-      let sum = digits[i] + param;
-      let pass = Math.floor(sum / 101);
-      digits[i] = sum % 101;
-      return pass ? add(digits, pass, i + 1) : digits;
+function parse(input) {
+  return input.split("\n").map(line => {
+    // capacity, durability, flavor, texture and finally calories
+    let numbers = line.match(/-?\d+/g).map(Number);
+    let calories = numbers.pop();
+    return { properties: numbers, calories };
+  });
+}
+
+// every way to divide `total` teaspoons between `count` ingredients
+function* divide(total, count) {
+  if (count === 1) {
+    yield [total];
+    return;
+  }
+  for (let first = 0; first <= total; first++) {
+    for (let rest of divide(total - first, count - 1)) {
+      yield [first, ...rest];
     }
   }
+}
 
-  function parseMap(s, p1, p2) {
-    return s
-      .split(p1)
-      .map(x => x.split(p2))
-      .reduce((obj, pair) => ({ ...obj, [pair[0]]: +pair[1] }), {});
-  }
+export function day(input) {
+  let ingredients = parse(input);
+  let part1 = 0;
+  let part2 = 0;
 
-  function objMap(obj, fn) {
-    return Object.keys(obj).reduce((result, key) => {
-      return { ...result, [key]: fn(obj[key], key) };
-    }, {});
-  }
-
-  let ingredients = input
-    .split("\n")
-    .map(x => x.match(/^.*: (.*)$/))
-    .map(([, s]) => parseMap(s, ", ", " "));
-
-  let part1 = 0,
-    part2 = 0;
-  let spoons = new Array(ingredients.length).fill(0);
-  while (add(spoons, 100)) {
-    if (spoons.reduce((prev, x) => prev + x) === 100) {
-      let amounts = ingredients.map((x, index) =>
-        objMap(x, property => property * spoons[index]),
-      );
-      let sum = amounts.reduce((prev, x) =>
-        objMap(x, (value, key) => prev[key] + value),
-      );
-      let properties = Object.keys(sum).filter(x => x !== "calories");
-      let result = properties
-        .map(x => Math.max(0, sum[x]))
-        .reduce((prev, x) => prev * x);
-
-      part1 = Math.max(part1, result);
-      if (sum.calories === 500) {
-        part2 = Math.max(part2, result);
+  for (let spoons of divide(100, ingredients.length)) {
+    let score = 1;
+    for (let p = 0; p < ingredients[0].properties.length; p++) {
+      let sum = 0;
+      for (let i = 0; i < ingredients.length; i++) {
+        sum += ingredients[i].properties[p] * spoons[i];
       }
+      score *= Math.max(0, sum);
+    }
+
+    let calories = 0;
+    for (let i = 0; i < ingredients.length; i++) {
+      calories += ingredients[i].calories * spoons[i];
+    }
+
+    part1 = Math.max(part1, score);
+    if (calories === 500) {
+      part2 = Math.max(part2, score);
     }
   }
 
