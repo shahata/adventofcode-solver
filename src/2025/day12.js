@@ -21,9 +21,8 @@ function place(space, shape, x, y) {
     for (let sx = 0; sx < shape[0].length; sx++) {
       if (shape[sy][sx] !== "#") continue;
       if (newSpace[y + sy][x + sx] === "#") return null;
-      let s = newSpace[y + sy].split("");
-      s[x + sx] = "#";
-      newSpace[y + sy] = s.join("");
+      let row = newSpace[y + sy];
+      newSpace[y + sy] = `${row.slice(0, x + sx)}#${row.slice(x + sx + 1)}`;
     }
   }
   return newSpace;
@@ -32,8 +31,7 @@ function place(space, shape, x, y) {
 function solvable(area) {
   let count = 0;
   if (area.shapes.length === 0) return true;
-  let shape = area.shapes[0];
-  let rotations = allRotations(shape);
+  let rotations = area.shapes[0];
   for (let rotation of rotations) {
     for (let y = 0; y <= area.space.length - rotation.length; y++) {
       for (let x = 0; x <= area.space[0].length - rotation[0].length; x++) {
@@ -55,7 +53,9 @@ function solvable(area) {
 // only when it is a close call (like in the examples) actually try to pack.
 function check(area) {
   let { shapes } = area;
-  shapes = shapes.map(shape => shape.join("").matchAll(/#/g).toArray().length);
+  shapes = shapes.map(
+    ([shape]) => shape.join("").matchAll(/#/g).toArray().length,
+  );
   let space = shapes.reduce((sum, n) => sum + n, 0);
   let remaining = area.width * area.height - space;
   if (remaining < 0) return false;
@@ -66,7 +66,8 @@ function check(area) {
 export function part1(input) {
   let shapes = input.split("\n\n");
   let areas = shapes.pop().split("\n");
-  shapes = shapes.map(shape => shape.split("\n").slice(1));
+  // every shape is kept as the list of all its distinct orientations
+  shapes = shapes.map(shape => allRotations(shape.split("\n").slice(1)));
   areas = areas.map(area => {
     let [size, ...indices] = area.split(" ");
     size = size.replace(":", "").split("x").map(Number);

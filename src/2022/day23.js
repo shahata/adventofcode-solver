@@ -1,7 +1,8 @@
-// positions are kept as a single number (y * SIZE + x) so they can be looked
-// up quickly in a set. elves start around the middle of a SIZE x SIZE area and
-// move one step per round at most, so they never get anywhere near its edges.
-const SIZE = 1 << 15;
+// positions are kept as a single number (y * SIZE + x), and a SIZE x SIZE grid
+// marks the occupied ones, which is much faster to check than a set. elves
+// start around the middle of the grid and move one step per round at most, so
+// in the thousand or so rounds it takes they never get anywhere near its edges.
+const SIZE = 1 << 12;
 
 // the three positions to check in each direction, the first one is the move
 const offsets = {
@@ -12,24 +13,27 @@ const offsets = {
 };
 const around = [-SIZE - 1, -SIZE, -SIZE + 1, -1, 1, SIZE - 1, SIZE, SIZE + 1];
 
-function move(elves, proposals) {
+function move({ elves, grid }, proposals) {
   let count = 0;
   for (let [target, moving] of proposals) {
     if (moving.length === 1) {
       elves.delete(moving[0]);
       elves.add(target);
+      grid[moving[0]] = 0;
+      grid[target] = 1;
       count++;
     }
   }
   return count;
 }
 
-function round(elves, checks) {
+function round(state, checks) {
+  let { elves, grid } = state;
   let proposals = new Map();
   for (let elf of elves) {
-    if (around.every(offset => !elves.has(elf + offset))) continue;
+    if (around.every(offset => !grid[elf + offset])) continue;
     for (let check of checks) {
-      if (offsets[check].every(offset => !elves.has(elf + offset))) {
+      if (offsets[check].every(offset => !grid[elf + offset])) {
         let decision = elf + offsets[check][0];
         if (proposals.has(decision)) proposals.get(decision).push(elf);
         else proposals.set(decision, [elf]);
@@ -38,7 +42,7 @@ function round(elves, checks) {
     }
   }
   checks.push(checks.shift());
-  return move(elves, proposals);
+  return move(state, proposals);
 }
 
 function parse(input) {
@@ -48,12 +52,14 @@ function parse(input) {
       if (cell === "#") elves.add((y + SIZE / 2) * SIZE + x + SIZE / 2);
     }),
   );
-  return { elves, checks: ["N", "S", "W", "E"] };
+  let grid = new Uint8Array(SIZE * SIZE);
+  for (let elf of elves) grid[elf] = 1;
+  return { elves, grid, checks: ["N", "S", "W", "E"] };
 }
 
 export function part1(input) {
-  let { elves, checks } = parse(input);
-  for (let i = 0; i < 10; i++) round(elves, checks);
+  let { elves, grid, checks } = parse(input);
+  for (let i = 0; i < 10; i++) round({ elves, grid }, checks);
   let xs = [...elves].map(elf => elf % SIZE);
   let ys = [...elves].map(elf => Math.floor(elf / SIZE));
   let width = Math.max(...xs) - Math.min(...xs) + 1;
@@ -62,8 +68,8 @@ export function part1(input) {
 }
 
 export function part2(input) {
-  let { elves, checks } = parse(input);
+  let { elves, grid, checks } = parse(input);
   let result = 1;
-  while (round(elves, checks) > 0) result++;
+  while (round({ elves, grid }, checks) > 0) result++;
   return result;
 }

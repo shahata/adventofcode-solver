@@ -1,14 +1,13 @@
 function step({ chain, skip, current }, length) {
-  let currentIsFirst = chain.slice(current).concat(chain.slice(0, current));
-  let lengthReversed = currentIsFirst
-    .slice(0, length)
-    .reverse()
-    .concat(currentIsFirst.slice(length));
-  let currentRotatedBack = lengthReversed
-    .slice(-1 * current)
-    .concat(lengthReversed.slice(0, -1 * current));
+  // reverse the section in place (it may wrap around the end of the chain)
+  // by swapping its two ends and moving inwards
+  for (let i = 0; i < Math.floor(length / 2); i++) {
+    let a = (current + i) % chain.length;
+    let b = (current + length - 1 - i) % chain.length;
+    [chain[a], chain[b]] = [chain[b], chain[a]];
+  }
   return {
-    chain: currentRotatedBack,
+    chain,
     skip: skip + 1,
     current: (current + length + skip) % chain.length,
   };

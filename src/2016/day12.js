@@ -20,6 +20,29 @@ function toReducer(str) {
   };
 }
 
+// Almost all the time is spent in loops like this one, which add `b` to `a`
+// one `inc` at a time, so they are replaced with a single addition:
+//   inc a
+//   dec b
+//   jnz b -2
+function compile(input) {
+  let lines = input.split("\n");
+  let commands = lines.map(toReducer);
+  lines.forEach((line, i) => {
+    let loop = lines.slice(i, i + 3).join(" ");
+    let match = loop.match(/^inc (\w) dec (\w) jnz \2 -2$/);
+    if (match) {
+      let [, target, counter] = match;
+      commands[i] = state => {
+        state[target] += state[counter];
+        state[counter] = 0;
+        state.index += 3;
+      };
+    }
+  });
+  return commands;
+}
+
 function run(commands, state) {
   while (commands.length > state.index) {
     commands[state.index](state);
@@ -29,10 +52,10 @@ function run(commands, state) {
 
 export function part1(input) {
   let state = { a: 0, b: 0, c: 0, d: 0, index: 0 };
-  return run(input.split("\n").map(toReducer), state).a;
+  return run(compile(input), state).a;
 }
 
 export function part2(input) {
   let state = { a: 0, b: 0, c: 1, d: 0, index: 0 };
-  return run(input.split("\n").map(toReducer), state).a;
+  return run(compile(input), state).a;
 }

@@ -54,6 +54,26 @@ function match(known, scanner) {
   }
 }
 
+// The distances between every two beacons a scanner sees. They stay the same
+// however the scanner is placed, so two scanners that see the same 12 beacons
+// also share the 66 distances between those beacons. Checking that first is
+// much cheaper than trying to match scanners that do not overlap.
+function distances(beacons) {
+  let result = [];
+  beacons.forEach((a, i) => {
+    for (let b of beacons.slice(i + 1)) {
+      let [x, y, z] = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      result.push(x * x + y * y + z * z);
+    }
+  });
+  return result;
+}
+
+function mayOverlap(a, b) {
+  let other = new Set(distances(b));
+  return distances(a).filter(d => other.has(d)).length >= 66;
+}
+
 // Returns the position of each scanner and of the beacons it sees, all
 // relative to scanner 0.
 function solve(input) {
@@ -69,7 +89,7 @@ function solve(input) {
     for (let a of solution) {
       for (let b of scanners) {
         if (skip.find(x => x.a === a && x.b === b)) continue;
-        let result = match(a.beacons, b);
+        let result = mayOverlap(a.beacons, b) && match(a.beacons, b);
         if (result) {
           scanners.splice(scanners.indexOf(b), 1);
           solution.push(result);

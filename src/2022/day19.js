@@ -39,8 +39,19 @@ function best(blueprint, timeAvailable) {
     let { resources, robots, time } = next;
     let geodes = resources[3] + robots[3] * time;
     max = Math.max(max, geodes);
-    // even building a geode robot every minute from now on will not be enough
-    if (geodes + (time * (time - 1)) / 2 <= max) continue;
+    // skip if we cannot beat the max even when ore and clay are free and the
+    // factory builds an obsidian robot every minute, plus a geode robot
+    // whenever there is enough obsidian for one
+    let obsidian = resources[2];
+    let obsidianRobots = robots[2];
+    for (let left = time - 1; left > 0; left--) {
+      if (obsidian >= blueprint[3][2]) {
+        obsidian -= blueprint[3][2];
+        geodes += left;
+      }
+      obsidian += obsidianRobots++;
+    }
+    if (geodes <= max) continue;
 
     blueprint.forEach((requirements, robotType) => {
       if (robots[robotType] >= maxNeeded[robotType]) return;

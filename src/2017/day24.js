@@ -7,12 +7,16 @@ function parse(input) {
 function solve(components, compare) {
   let max = { length: 0, strength: 0 };
   let used = new Set();
+  let byPort = {};
+  for (let component of components) {
+    for (let port of new Set(component)) (byPort[port] ??= []).push(component);
+  }
 
   function build(port, current) {
     max = compare(current, max) ? current : max;
-    for (let component of components) {
+    for (let component of byPort[port] ?? []) {
       let [a, b] = component;
-      if ((a === port || b === port) && !used.has(component)) {
+      if (!used.has(component)) {
         used.add(component);
         build(a === port ? b : a, {
           length: current.length + 1,

@@ -20,16 +20,16 @@ function moveIfPossible(cave, pos, cells, offset) {
 
 // once the top rows of the cave look the same for the third time, assume the
 // rocks keep piling up in a loop: the same number of rocks adds the same height
-function detectLoop(cave, height, memory, window) {
+function detectLoop(cave, height, index, memory, window) {
   let snapshot = JSON.stringify(cave.slice(0, window));
-  let found = memory.filter(s => s.snapshot === snapshot);
+  let found = memory.get(snapshot) ?? [];
   if (found.length === 2) {
     return {
       indexDiff: found[1].index - found[0].index,
       heightDiff: found[1].height - found[0].height,
     };
   } else {
-    memory.push({ snapshot, height, index: memory.length });
+    memory.set(snapshot, [...found, { height, index }]);
   }
 }
 
@@ -58,7 +58,7 @@ export function part1(input, times = 2022) {
   ].map(toCells);
 
   let cave = [];
-  let memory = [];
+  let memory = new Map();
   let depth = 0;
   let height = 0;
   for (let i = 0; i < times; i++) {
@@ -73,7 +73,7 @@ export function part1(input, times = 2022) {
       cave.shift();
       depth--;
     }
-    let loop = memory && detectLoop(cave, height, memory, 100);
+    let loop = memory && detectLoop(cave, height, i, memory, 100);
     if (loop) {
       // skip as many whole loops as fit in the remaining rocks
       let mul = Math.floor((times - i) / loop.indexDiff);

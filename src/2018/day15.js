@@ -1,4 +1,4 @@
-const pos = ({ x, y }) => `${x},${y}`;
+const pos = ({ x, y }) => y * 1000 + x; // a unique number per square
 const count = (units, type) => units.filter(u => u.type === type).length;
 const readingOrder = (a, b) => a.y - b.y || a.x - b.x;
 // the four adjacent squares, in reading order
@@ -86,7 +86,9 @@ function fight(input, elfBoost = 0) {
       }
     }),
   );
-  while (round(map, units)) {
+  let elves = count(units, "E");
+  // in part 2 there is no point to go on once an elf died
+  while (round(map, units) && (elfBoost === 0 || count(units, "E") === elves)) {
     rounds++;
   }
   return { rounds, units };
