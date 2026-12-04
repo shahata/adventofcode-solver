@@ -4,8 +4,8 @@ function v(p) {
   return pkg.packages[`node_modules/${p}`].version;
 }
 
-function skypack(name, suffix = "") {
-  return { [name]: `https://cdn.skypack.dev/${name}@${v(name)}${suffix}?min` };
+function esmsh(name, suffix = "") {
+  return { [name]: `https://esm.sh/${name}@${v(name)}${suffix}` };
 }
 
 function unpkg(name, suffix = "") {
@@ -13,9 +13,9 @@ function unpkg(name, suffix = "") {
 }
 
 export let imports = {
-  ...skypack("@datastructures-js/priority-queue"),
-  ...skypack("combinatorial-generators"),
-  ...skypack("chart.js"),
+  ...esmsh("@datastructures-js/priority-queue"),
+  ...esmsh("combinatorial-generators"),
+  ...esmsh("chart.js"),
   ...unpkg("es-module-shims"),
 };
 
