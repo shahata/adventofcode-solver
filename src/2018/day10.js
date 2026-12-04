@@ -29,20 +29,25 @@ function print(points) {
 }
 
 export function day(input) {
-  let regex = /([-\d]+)[^-\d]*([-\d]+)[^-\d]*([-\d]+)[^-\d]*([-\d]+)+/;
   let points = input.split("\n").map(line => {
-    let [, x, y, xDiff, yDiff] = line.match(regex).map(Number);
+    let [x, y, xDiff, yDiff] = line.match(/-?\d+/g).map(Number);
     return { x, y, xDiff, yDiff };
   });
 
-  let secs = -1;
-  let currentHeight, nextHeight;
-  let height = ({ start, end }) => end.y - start.y;
-  do {
+  // The points converge to form the message and then drift apart again, so
+  // assume the message appears at the second they span the minimal height.
+  let heightAfter = seconds => {
+    let { start, end } = size(move(points, seconds));
+    return end.y - start.y;
+  };
+  let secs = 0;
+  let height = heightAfter(0);
+  let nextHeight = heightAfter(1);
+  while (nextHeight < height) {
     secs++;
-    currentHeight = nextHeight || height(size(move(points, secs)));
-    nextHeight = height(size(move(points, secs + 1)));
-  } while (currentHeight > nextHeight); //text visible in minimal height
+    height = nextHeight;
+    nextHeight = heightAfter(secs + 1);
+  }
 
   return { part1: ocr(print(move(points, secs))), part2: secs };
 }

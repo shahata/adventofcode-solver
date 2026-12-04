@@ -26,6 +26,7 @@ function findMax(sums, sizes) {
   for (let size of sizes) {
     for (let y = size; y <= SIZE; y++) {
       for (let x = size; x <= SIZE; x++) {
+        // total power of the square whose bottom right cell is x,y
         let sum =
           sums[y][x] -
           sums[y - size][x] -

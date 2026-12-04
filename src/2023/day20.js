@@ -1,3 +1,5 @@
+import { lcm } from "../utils/divisors.js";
+
 function parse(input) {
   let parts = input.split("\n").map(line => {
     let [part, links] = line.split(" -> ");
@@ -16,14 +18,15 @@ function parse(input) {
   return parts;
 }
 
+// push the button once, returns how many low and high pulses were sent
+// and whether the pulse we `wait` for was one of them
 function signal(parts, wait) {
   let queue = [{ part: "broadcaster", level: false, from: "button" }];
-  let count = { low: 0, high: 0 };
+  let count = { low: 0, high: 0, found: false };
   while (queue.length > 0) {
     let { part, level, from } = queue.shift();
     count[level ? "high" : "low"]++;
-
-    if (`${part},${level},${from}` === wait) throw new Error("wait");
+    if (`${part},${level},${from}` === wait) count.found = true;
     if (parts[part]) {
       let { type, links, state } = parts[part];
       if (type === "%" && level) continue;
@@ -49,20 +52,21 @@ export function part1(input) {
   return count.low * count.high;
 }
 
+// number of button presses until `part` gets a high pulse from `from`
 function wait(input, part, from) {
   let parts = parse(input);
   for (let i = 1; i < Infinity; i++) {
-    try {
-      signal(parts, `${part},true,${from}`);
-    } catch {
-      return i;
-    }
+    if (signal(parts, `${part},true,${from}`).found) return i;
   }
 }
 
+// simulating until rx gets a low pulse takes forever, so this relies on the
+// way all inputs are built: rx is fed by a single conjunction, which is fed
+// by a few independent counters, each sending it a high pulse once every
+// fixed number of presses. rx gets its low pulse when all of them align
 export function part2(input) {
   let parts = parse(input);
   let { part, state } = Object.values(parts).find(x => x.links[0] === "rx");
   let loops = Object.keys(state.memory).map(x => wait(input, part, x));
-  return loops.reduce((acc, x) => acc * x, 1);
+  return lcm(loops);
 }

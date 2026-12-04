@@ -29,15 +29,24 @@ export function part1(input, reg0 = 0) {
   });
   let r = [reg0, 0, 0, 0, 0, 0];
   while (commands[r[ip]]) {
+    // part 2 only needs the number the program calculates (see below), which
+    // is ready in the largest register once the program gets to instruction 2
     if (reg0 === 1 && r[ip] === 2) {
       return Math.max(...r);
     }
-    ops[commands[r[ip]].op](r, ...commands[r[ip]].params);
+    let { op, params } = commands[r[ip]];
+    ops[op](r, ...params);
     r[ip]++;
   }
   return r[0];
 }
 
+// Simulating part 2 would take forever, so this relies on what the program
+// does (it is the same in all puzzle inputs): it first jumps to the end to
+// calculate a number into one of the registers (a small number in part 1 and
+// a huge one in part 2), then jumps back to the start where a naive double
+// loop sums all the divisors of that number into register 0. So we stop once
+// the number is ready and sum its divisors here.
 export function part2(input) {
   return divisors(part1(input, 1)).reduce((sum, x) => sum + x, 0);
 }

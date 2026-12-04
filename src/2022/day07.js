@@ -1,14 +1,5 @@
-function calcTotals(fs, totals = []) {
-  let keys = Object.keys(fs);
-  let total = 0;
-  for (let key of keys) {
-    if (Number.isInteger(fs[key])) total += fs[key];
-    else total += calcTotals(fs[key], totals)[0];
-  }
-  totals.unshift(total);
-  return totals;
-}
-
+// builds the file system as nested objects: a directory is an object,
+// a file is its size
 function parse(input) {
   let lines = input.split("\n");
   let fileSystem = {};
@@ -22,20 +13,34 @@ function parse(input) {
     } else if (!line.startsWith("$")) {
       let [size, name] = line.split(" ");
       let cd = currentDir.reduce((obj, d) => obj[d], fileSystem);
-      cd[name] = size === "dir" ? {} : +size;
+      cd[name] ??= size === "dir" ? {} : +size;
     }
   }
-  return calcTotals(fileSystem);
+  return fileSystem;
+}
+
+// adds the total size of dir and of every directory inside it to sizes,
+// returns the total size of dir
+function collectSizes(dir, sizes) {
+  let total = 0;
+  for (let entry of Object.values(dir)) {
+    if (Number.isInteger(entry)) total += entry;
+    else total += collectSizes(entry, sizes);
+  }
+  sizes.push(total);
+  return total;
 }
 
 export function part1(input) {
-  let totals = parse(input);
-  return totals.filter(x => x <= 100000).reduce((a, b) => a + b);
+  let sizes = [];
+  collectSizes(parse(input), sizes);
+  return sizes.filter(x => x <= 100000).reduce((a, b) => a + b, 0);
 }
 
 export function part2(input) {
-  let totals = parse(input);
-  let free = 70000000 - totals[0];
+  let sizes = [];
+  let used = collectSizes(parse(input), sizes);
+  let free = 70000000 - used;
   let missing = 30000000 - free;
-  return totals.filter(x => x >= missing).sort((a, b) => a - b)[0];
+  return Math.min(...sizes.filter(x => x >= missing));
 }

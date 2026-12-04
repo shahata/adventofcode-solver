@@ -6,13 +6,8 @@ export function part1(input) {
     .filter(x => x !== "x")
     .map(Number);
 
-  let next = buses.map(x => {
-    let result = 0;
-    while (result < timestamp) {
-      result += x;
-    }
-    return result;
-  });
+  // first departure of each bus at or after the timestamp
+  let next = buses.map(id => Math.ceil(timestamp / id) * id);
   let time = Math.min(...next);
   return (time - timestamp) * buses[next.indexOf(time)];
 }
@@ -25,6 +20,9 @@ export function part2(input) {
     .map((x, i) => ({ id: +x, offset: i }))
     .filter(({ id }) => !isNaN(id));
 
+  // add the buses one by one: once a timestamp works for some buses, it
+  // works again every `step` minutes (the product of their ids), so we only
+  // need to check those timestamps to find one that works for the next bus
   let result = 0;
   let step = 1;
   buses.forEach(({ id, offset }) => {

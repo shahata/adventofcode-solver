@@ -12,8 +12,11 @@
 //   return elves.shift();
 // }
 
+// This is the Josephus problem (https://www.youtube.com/watch?v=uCsD3ZGzMgE):
+// the winner is 1 whenever the count is a power of 2, and grows by 2 with
+// each elf added after that. In binary this is just moving the leading digit
+// of the count to its end.
 function solve1(count) {
-  // https://www.youtube.com/watch?v=uCsD3ZGzMgE
   let binary = count.toString(2);
   return parseInt(binary.slice(1) + binary.slice(0, 1), 2);
 }
@@ -35,6 +38,10 @@ function solve1(count) {
 //   return elves.shift();
 // }
 
+// The pattern: when the count is a power of 3 the last elf wins, after that
+// the winner starts again at 1 and grows by 1 with each elf added until the
+// count is twice that power of 3, and from there on it grows by 2 with each
+// elf added.
 function solve2(count) {
   let pow = 3 ** (count.toString(3).length - 1);
   if (pow === count) {

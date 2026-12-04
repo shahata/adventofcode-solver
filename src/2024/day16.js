@@ -7,6 +7,9 @@ function parse(input) {
   return { map, start: { x, y, direction: "right" }, end: { x: ex, y: ey } };
 }
 
+// a step forward costs 1 and a step sideways costs 1001 (turn, then step).
+// turning back is never part of a best path, the reindeer just came from there
+// (and at the start tile there is a wall behind it)
 function getNeighbors(map, current) {
   let opposite = { up: "down", down: "up", left: "right", right: "left" };
   let neighbors = [

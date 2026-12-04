@@ -16,6 +16,8 @@ function parse(input) {
   );
 }
 
+// maps each column (x,y) to the cubes in it,
+// and each cube (x,y,z) to the index of its brick
 function index(bricks) {
   let map = new Map();
   for (let brick of bricks) {
@@ -28,6 +30,8 @@ function index(bricks) {
   return map;
 }
 
+// drop each brick until one of its cubes meets the highest cube under it
+// (or the ground), repeat until nothing moves
 function fall(bricks) {
   let change = true;
   let map = index(bricks);
@@ -49,6 +53,7 @@ function fall(bricks) {
   }
 }
 
+// for each brick, the set of bricks it rests on
 function inspect(bricks) {
   let map = index(bricks);
   return bricks.map((brick, i) => {
@@ -65,6 +70,7 @@ export function part1(input) {
   let bricks = parse(input);
   fall(bricks);
 
+  // a brick can not be disintegrated if some brick rests only on it
   let important = new Set();
   let support = inspect(bricks);
   support.forEach(set => {
@@ -80,6 +86,7 @@ export function part2(input) {
   let moved = 0;
   let support = inspect(bricks);
   for (let i = 0; i < bricks.length; i++) {
+    // a brick falls once all the bricks it rests on are gone
     let removed = new Set([i]);
     let change = true;
     while (change) {

@@ -1,31 +1,34 @@
-const reducers = {
-  "+": arr => arr.reduce((a, b) => a + b, 0),
-  "*": arr => arr.reduce((a, b) => a * b, 1),
+const operations = {
+  "+": numbers => numbers.reduce((a, b) => a + b, 0),
+  "*": numbers => numbers.reduce((a, b) => a * b, 1),
 };
 
 export function part1(input) {
-  let lines = input.split("\n").map(x => x.trim().split(/\s+/));
-  let ops = lines.pop();
+  let rows = input.split("\n").map(line => line.trim().split(/\s+/));
+  let operators = rows.pop();
   let sum = 0;
-  for (let i = 0; i < lines[0].length; i++) {
-    let arr = lines.map(x => +x[i]);
-    sum += reducers[ops[i]](arr);
+  for (let i = 0; i < operators.length; i++) {
+    let numbers = rows.map(row => +row[i]);
+    sum += operations[operators[i]](numbers);
   }
   return sum;
 }
 
 export function part2(input) {
   let lines = input.split("\n");
-  let ops = lines.pop();
-  let arr = [];
+  let operators = lines.pop();
+  let numbers = [];
   let sum = 0;
-  let reduce;
+  let operation;
+  // Every column of digits is one number (read top to bottom) and a blank
+  // column ends the problem. The operator sits below the problem's first
+  // column. Going one column past the end closes the last problem.
   for (let i = 0; i <= lines[0].length; i++) {
-    let digits = lines.map(x => x[i]).join("");
+    let digits = lines.map(line => line[i]).join("");
     digits = digits.trim();
-    reduce = reducers[ops[i]] || reduce;
-    if (digits) arr.push(+digits);
-    else sum += reduce(arr.splice(0));
+    operation = operations[operators[i]] || operation;
+    if (digits) numbers.push(+digits);
+    else sum += operation(numbers.splice(0));
   }
   return sum;
 }

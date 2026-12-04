@@ -1,5 +1,8 @@
+// position on one axis after t ticks. every tick the velocity grows by a and
+// then the position grows by the velocity, so the position grows by
+// (v + a) + (v + 2a) + ... + (v + ta) = t * v + a * t * (t + 1) / 2
 function positionAfter(p, v, a, t) {
-  return p + (t * (2 * (v + a) + (t - 1) * a)) / 2;
+  return p + t * v + (a * t * (t + 1)) / 2;
 }
 
 export function particleAfter(particle, t) {
@@ -9,23 +12,10 @@ export function particleAfter(particle, t) {
 }
 
 function byPosition(a, b) {
-  if (a.p[0] < b.p[0]) {
-    return -1;
-  } else if (a.p[0] > b.p[0]) {
-    return 1;
-  } else if (a.p[1] < b.p[1]) {
-    return -1;
-  } else if (a.p[1] > b.p[1]) {
-    return 1;
-  } else if (a.p[2] < b.p[2]) {
-    return -1;
-  } else if (a.p[2] > b.p[2]) {
-    return 1;
-  } else {
-    return 0;
-  }
+  return a.p[0] - b.p[0] || a.p[1] - b.p[1] || a.p[2] - b.p[2];
 }
 
+// once sorted by position, particles that collide are next to each other
 function findCollisions(particles) {
   let collide = (a, b) => b && a.p.every((x, i) => x === b.p[i]);
   return particles
@@ -35,9 +25,7 @@ function findCollisions(particles) {
 
 function parse(input) {
   return input.split("\n").map((line, i) => {
-    let parser =
-      /^p=<(-?\d+),(-?\d+),(-?\d+)>, v=<(-?\d+),(-?\d+),(-?\d+)>, a=<(-?\d+),(-?\d+),(-?\d+)>$/;
-    let numbers = line.match(parser).slice(1).map(Number);
+    let numbers = line.match(/-?\d+/g).map(Number);
     return {
       i,
       p: numbers.slice(0, 3),
@@ -59,11 +47,15 @@ function after(particles, t) {
   return particles.map(x => particleAfter(x, t));
 }
 
+// "in the long term" - assumes that after 1000 ticks the acceleration already
+// outweighs any difference in the starting positions and velocities
 export function part1(input) {
   let particles = after(parse(input), 1000);
   return closest(particles);
 }
 
+// assumes all the collisions happen in the first 1000 ticks. a particle that
+// collided is deleted, which leaves a hole in the array that is then skipped
 export function part2(input) {
   let particles = parse(input);
   for (let t = 0; t < 1000; t++) {

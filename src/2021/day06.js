@@ -1,22 +1,24 @@
 export function part1(input, days = 80) {
   let fish = input.split(",").map(Number);
-  let map = {};
-  for (let i = 0; i < fish.length; i++) {
-    map[fish[i]] = (map[fish[i]] || 0) + 1;
+  // fish with the same timer behave the same, so instead of tracking
+  // each fish we count how many fish there are for every timer value
+  let counts = {};
+  for (let timer of fish) {
+    counts[timer] = (counts[timer] || 0) + 1;
   }
   for (let i = 0; i < days; i++) {
     let next = {};
-    for (let key in map) {
-      if (key === "0") {
-        next[6] = (next[6] || 0) + map[key];
-        next[8] = (next[8] || 0) + map[key];
+    for (let timer in counts) {
+      if (timer === "0") {
+        next[6] = (next[6] || 0) + counts[timer];
+        next[8] = (next[8] || 0) + counts[timer];
       } else {
-        next[+key - 1] = (next[+key - 1] || 0) + map[key];
+        next[+timer - 1] = (next[+timer - 1] || 0) + counts[timer];
       }
     }
-    map = next;
+    counts = next;
   }
-  return Object.values(map).reduce((a, b) => a + b, 0);
+  return Object.values(counts).reduce((a, b) => a + b, 0);
 }
 
 export function part2(input) {

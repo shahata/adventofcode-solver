@@ -1,31 +1,32 @@
+const dialSize = 100;
+
 function parse(input) {
-  return input.split("\n").map(x => {
-    let [, direction, count] = x.match(/(L|R)(\d+)/);
-    return { direction: direction === "L" ? -1 : 1, count: +count };
+  return input.split("\n").map(line => {
+    let [, direction, distance] = line.match(/(L|R)(\d+)/);
+    return { step: direction === "L" ? -1 : 1, distance: +distance };
   });
 }
 
 export function part1(input) {
   let password = 0;
-  parse(input).reduce((prev, curr) => {
-    let next = (prev + curr.direction * curr.count) % 100;
-    if (next < 0) next += 100;
-    if (next === 0) password++;
-    return next;
-  }, 50);
+  let dial = 50;
+  for (let { step, distance } of parse(input)) {
+    dial = (dial + step * distance) % dialSize;
+    if (dial < 0) dial += dialSize;
+    if (dial === 0) password++;
+  }
   return password;
 }
 
 export function part2(input) {
   let password = 0;
-  parse(input).reduce((prev, curr) => {
-    for (let i = 0; i < curr.count; i++) {
-      prev += curr.direction;
-      if (prev === -1) prev = 99;
-      if (prev === 100) prev = 0;
-      if (prev === 0) password++;
+  let dial = 50;
+  for (let { step, distance } of parse(input)) {
+    // turn the dial one click at a time, counting every stop on 0
+    for (let click = 0; click < distance; click++) {
+      dial = (dial + step + dialSize) % dialSize;
+      if (dial === 0) password++;
     }
-    return prev;
-  }, 50);
+  }
   return password;
 }

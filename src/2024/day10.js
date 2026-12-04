@@ -1,4 +1,7 @@
-export function part1(input, part2 = false) {
+// For the score every position is walked only once, so each reachable 9 is
+// counted once. For the rating positions are walked again for every trail
+// that reaches them, so each 9 is counted once per distinct trail.
+export function part1(input, rating = false) {
   let sum = 0;
   let map = input.split("\n").map(line => line.split(""));
   for (let y = 0; y < map.length; y++) {
@@ -19,7 +22,7 @@ export function part1(input, part2 = false) {
             { x, y: y + 1 },
           ].filter(p => +map[p.y]?.[p.x] === +map[y][x] + 1);
           neighbors.forEach(p => {
-            if (!visited.has(`${p.x},${p.y}`) || part2) {
+            if (rating || !visited.has(`${p.x},${p.y}`)) {
               visited.add(`${p.x},${p.y}`);
               queue.push(p);
             }

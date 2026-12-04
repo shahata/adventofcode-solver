@@ -6,6 +6,7 @@ let mirror = t => t.map(line => line.split("").reverse().join(""));
 let rotate = t => mirror(t.map((_, i) => t.map(x => x[i]).join("")));
 let findRotation = (tile, fn) => tile && tile.rotations.find(fn);
 
+// the 8 orientations of an image: 4 rotations, each one also mirrored
 function allRotations(image) {
   return [
     image,
@@ -17,14 +18,17 @@ function allRotations(image) {
 
 function parse(rows) {
   let [id, ...tile] = rows.split("\n");
+  let rotations = allRotations(tile);
   return {
     id: +id.match(/^Tile (\d+):$/).pop(),
-    tile,
-    rotations: allRotations(tile),
-    borders: allRotations(tile).map(tile => topBorder(tile)),
+    rotations,
+    //the top borders of all rotations are the 4 borders of the tile, each one
+    //read in both directions, so they cover any way a neighbor might see them
+    borders: rotations.map(tile => topBorder(tile)),
   };
 }
 
+//returns the number of # that are part of sea monsters in the image
 function countMonsters(image) {
   let monster = [
     "                  # ",
@@ -52,12 +56,15 @@ function spliceTile(tiles, fn) {
   }
 }
 
+//in the puzzle inputs a border only ever matches the border of the one tile
+//that is really next to it, so corners are the tiles with just two neighbors
+//and the image can be assembled greedily with no backtracking
 function findCorners(tiles) {
   let corners = tiles.filter(tile => {
     let matching = tiles
       .filter(({ id }) => tile.id !== id)
       .filter(({ borders }) => borders.some(x => tile.borders.includes(x)));
-    return new Set(matching).size === 2;
+    return matching.length === 2;
   });
   return corners.map(tile => tile.id);
 }
@@ -121,7 +128,7 @@ export function part2(input) {
     row.reduce((combine, tile) => combine.map((line, i) => line + tile[i])),
   );
 
-  //find monsters
+  //find monsters (they only show up in one of the rotations)
   let count = allRotations(image)
     .map(x => countMonsters(x))
     .find(x => x !== 0);

@@ -1,15 +1,18 @@
 function parse(input) {
-  return input.split("\n").reduce((obj, line) => {
+  let graph = {};
+  for (let line of input.split("\n")) {
     let [key, neighbors] = line.split(" <-> ");
-    return { ...obj, [key]: neighbors.split(", ") };
-  }, {});
+    graph[key] = neighbors.split(", ");
+  }
+  return graph;
 }
 
-function count(graph, key, visited = new Set()) {
+// adds all programs that are reachable from `key` to the visited set
+function visit(graph, key, visited = new Set()) {
   visited.add(key);
   graph[key]
     .filter(x => !visited.has(x))
-    .forEach(x => count(graph, x, visited));
+    .forEach(x => visit(graph, x, visited));
   return visited;
 }
 
@@ -19,14 +22,14 @@ function countGroups(graph) {
   Object.keys(graph).forEach(x => {
     if (!visited.has(x)) {
       groups++;
-      count(graph, x, visited);
+      visit(graph, x, visited);
     }
   });
   return groups;
 }
 
 export function part1(input) {
-  return count(parse(input), "0").size;
+  return visit(parse(input), "0").size;
 }
 
 export function part2(input) {

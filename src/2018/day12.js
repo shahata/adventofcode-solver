@@ -1,3 +1,5 @@
+// A generation is kept as the string of pots from the first plant to the
+// last plant, together with the number of the pot this string starts at.
 function trim(next) {
   let prefix = next.state.match(/^\.*/).pop().length;
   next.start += prefix;
@@ -5,6 +7,8 @@ function trim(next) {
   return next;
 }
 
+// keeps for each pattern of plants what the next pattern is, how far it
+// moved, and where and when this pattern was seen
 function remember(next, current, memo, i) {
   memo[current.state] = {
     state: next.state,
@@ -14,6 +18,8 @@ function remember(next, current, memo, i) {
   return next;
 }
 
+// we have seen this pattern of plants before, only shifted along the row:
+// from now on every `size` generations move the pattern `diff` pots
 function recall(current, memo, i) {
   return {
     state: memo[current.state].state,
@@ -55,6 +61,8 @@ export function part1(input, generations = 20) {
   let next = { start: 0, state: initialState };
   for (let i = 0; i < generations; i++) {
     next = transform(next, transformations, memo, i);
+    // simulating fifty billion generations is not possible, so once the
+    // pattern repeats we skip all the whole loops by just shifting it
     if (next.loop) {
       let { diff, size } = next.loop;
       next.start += diff * Math.floor((generations - i - 1) / size);

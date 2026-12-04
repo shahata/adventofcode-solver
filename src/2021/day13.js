@@ -1,43 +1,43 @@
 import { ocr } from "../utils/ocr.js";
 
 function fold(input, total = Infinity) {
-  let [paper, folds] = input.split("\n\n");
-  paper = paper.split("\n").map(line => line.split(",").map(Number));
+  let [dots, folds] = input.split("\n\n");
+  dots = dots.split("\n").map(line => line.split(",").map(Number));
   folds = folds.split("\n").map(line => {
     let [axis, number] = line.replace("fold along ", "").split("=");
     return { axis, number: +number };
   });
-  let maxX = Math.max(...paper.map(l => l[0])) + 1;
-  let maxY = Math.max(...paper.map(l => l[1])) + 1;
-  let board = new Array(maxY).fill().map(() => new Array(maxX).fill("."));
-  paper.forEach(([x, y]) => (board[y][x] = "#"));
-  for (let i = 0; i < total && i < folds.length; i++) {
-    if (folds[i].axis === "x") {
-      let rest = board.map(line => line.slice(folds[i].number + 1));
-      board = board.map(line => line.slice(0, folds[i].number));
+  let maxX = Math.max(...dots.map(l => l[0])) + 1;
+  let maxY = Math.max(...dots.map(l => l[1])) + 1;
+  let paper = new Array(maxY).fill().map(() => new Array(maxX).fill("."));
+  dots.forEach(([x, y]) => (paper[y][x] = "#"));
+  // the part after the fold line is cut off, and each of its dots is put
+  // at the same distance before the line as it was after it
+  for (let { axis, number } of folds.slice(0, total)) {
+    if (axis === "x") {
+      let rest = paper.map(line => line.slice(number + 1));
+      paper = paper.map(line => line.slice(0, number));
       rest.forEach((line, y) =>
         line.forEach((value, x) => {
-          if (value === "#") board[y][folds[i].number - x - 1] = value;
+          if (value === "#") paper[y][number - x - 1] = value;
         }),
       );
-    } else if (folds[i].axis === "y") {
-      let rest = board.slice(folds[i].number + 1);
-      board = board.slice(0, folds[i].number);
+    } else if (axis === "y") {
+      let rest = paper.slice(number + 1);
+      paper = paper.slice(0, number);
       rest.forEach((line, y) =>
         line.forEach((value, x) => {
-          if (value === "#") board[folds[i].number - y - 1][x] = value;
+          if (value === "#") paper[number - y - 1][x] = value;
         }),
       );
     }
   }
-  return board;
+  return paper;
 }
 
 export function part1(input) {
   let paper = fold(input, 1);
-  let count = 0;
-  paper.forEach(line => line.forEach(value => value === "#" && count++));
-  return count;
+  return paper.flat().filter(value => value === "#").length;
 }
 
 export function part2(input) {

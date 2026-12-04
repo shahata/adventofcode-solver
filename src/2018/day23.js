@@ -16,31 +16,44 @@ export function part1(input) {
   return inRange.length;
 }
 
+// how far is a value from the range min..max (0 if it is inside)
+function distanceToRange(value, min, max) {
+  if (value < min) return min - value;
+  if (value > max) return value - max;
+  return 0;
+}
+
+// distance from a bot to the nearest point of a cube (0 if it is inside)
+function distanceToCube(bot, min, size) {
+  return (
+    distanceToRange(bot.x, min.x, min.x + size - 1) +
+    distanceToRange(bot.y, min.y, min.y + size - 1) +
+    distanceToRange(bot.z, min.z, min.z + size - 1)
+  );
+}
+
+// We start with a cube that contains all the bots, and keep splitting cubes
+// into 8 smaller cubes. For each cube we count the bots that have some point
+// of the cube in range, which is the most bots that might be in range of a
+// single point inside it. We always split the cube with the highest count
+// (larger cubes first, then closer to the origin), so the first time this is
+// a cube with a single point, no other point can be in range of more bots.
 export function part2(input) {
   let bots = parse(input);
-  let minX = Math.min(...bots.map(b => b.x), 0);
-  let maxX = Math.max(...bots.map(b => b.x), 0);
-  let minY = Math.min(...bots.map(b => b.y), 0);
-  let maxY = Math.max(...bots.map(b => b.y), 0);
-  let minZ = Math.min(...bots.map(b => b.z), 0);
-  let maxZ = Math.max(...bots.map(b => b.z), 0);
-  let maxCoordinate = Math.max(
-    ...[minX, maxX, minY, maxY, minZ, maxZ].map(Math.abs),
-  );
+  let coordinates = bots.flatMap(bot => [bot.x, bot.y, bot.z]);
+  let maxCoordinate = Math.max(...coordinates.map(Math.abs));
 
   let searchDistance = 1;
-  while (searchDistance < maxCoordinate) {
+  while (searchDistance <= maxCoordinate) {
     searchDistance *= 2;
   }
 
   let queue = [
     {
       numBots: bots.length,
-      searchSize: 2 * searchDistance,
+      size: 2 * searchDistance,
       distance: 3 * searchDistance,
-      minX: -searchDistance,
-      minY: -searchDistance,
-      minZ: -searchDistance,
+      min: { x: -searchDistance, y: -searchDistance, z: -searchDistance },
     },
   ];
 
@@ -55,39 +68,25 @@ export function part2(input) {
 
   while (queue.length > 0) {
     let current = queue.shift();
-    let newSize = current.searchSize / 2;
-    if (current.searchSize === 1) return current.distance;
+    if (current.size === 1) return current.distance;
+    let size = current.size / 2;
     for (let delta of deltas) {
-      let minX = current.minX + newSize * delta.x;
-      let minY = current.minY + newSize * delta.y;
-      let minZ = current.minZ + newSize * delta.z;
-      let maxX = minX + newSize - 1;
-      let maxY = minY + newSize - 1;
-      let maxZ = minZ + newSize - 1;
-      let numBots = bots.filter(bot => {
-        let distance = 0;
-        if (bot.x < minX) distance += minX - bot.x;
-        else if (bot.x > maxX) distance += bot.x - maxX;
-        if (bot.y < minY) distance += minY - bot.y;
-        else if (bot.y > maxY) distance += bot.y - maxY;
-        if (bot.z < minZ) distance += minZ - bot.z;
-        else if (bot.z > maxZ) distance += bot.z - maxZ;
-        return distance <= bot.r;
-      }).length;
+      let min = {
+        x: current.min.x + size * delta.x,
+        y: current.min.y + size * delta.y,
+        z: current.min.z + size * delta.z,
+      };
+      let inRange = bots.filter(bot => distanceToCube(bot, min, size) <= bot.r);
       queue.push({
-        numBots,
-        searchSize: newSize,
-        distance: Math.abs(minX) + Math.abs(minY) + Math.abs(minZ),
-        minX,
-        minY,
-        minZ,
+        numBots: inRange.length,
+        size,
+        distance: distance(min),
+        min,
       });
-      queue.sort(
-        (a, b) =>
-          b.numBots - a.numBots ||
-          b.searchSize - a.searchSize ||
-          a.distance - b.distance,
-      );
     }
+    queue.sort(
+      (a, b) =>
+        b.numBots - a.numBots || b.size - a.size || a.distance - b.distance,
+    );
   }
 }

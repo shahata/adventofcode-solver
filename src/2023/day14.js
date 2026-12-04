@@ -1,3 +1,5 @@
+// tilt north (add = 1) or south (add = -1): scan each column starting from
+// the edge the rocks roll to, `target` is the free spot the next rock rolls to
 function vertical(lines, add) {
   for (let x = 0; x < lines[0].length; x++) {
     let target = add > 0 ? 0 : lines.length - 1;
@@ -12,6 +14,7 @@ function vertical(lines, add) {
   }
 }
 
+// same as above, west (add = 1) or east (add = -1)
 function horizontal(lines, add) {
   for (let y = 0; y < lines.length; y++) {
     let target = add > 0 ? 0 : lines[0].length - 1;
@@ -44,8 +47,11 @@ export function part2(input) {
   let count = 1000000000;
   for (let i = 1; i <= count; i++) {
     let key = lines.map(line => line.join("")).join("\n");
-    if (memory.has(key)) i = count - ((count - i) % (i - memory.get(key)));
-    else memory.set(key, i);
+    if (memory.has(key)) {
+      // we are in a loop, skip as many whole loops as fit in what remains
+      let loop = i - memory.get(key);
+      i = count - ((count - i) % loop);
+    } else memory.set(key, i);
 
     vertical(lines, 1);
     horizontal(lines, 1);

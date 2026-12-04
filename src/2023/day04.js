@@ -1,10 +1,11 @@
+// returns the amount of matching numbers in each card
 function parse(input) {
   return input.split("\n").map(line => {
     let [, numbers] = line.split(":");
-    let [left, right] = numbers
+    let [winning, mine] = numbers
       .split("|")
       .map(s => s.trim().split(/\s+/).map(Number));
-    return right.filter(n => left.includes(n)).length;
+    return mine.filter(n => winning.includes(n)).length;
   });
 }
 
@@ -15,14 +16,12 @@ export function part1(input) {
 
 export function part2(input) {
   let cards = parse(input);
-  let seen = {};
+  let copies = cards.map(() => 1);
   for (let i = 0; i < cards.length; i++) {
-    seen[i] = 1;
-  }
-  for (let i = 0; i < cards.length; i++) {
+    // every copy of this card wins one more copy of each of the next cards
     for (let j = 1; j <= cards[i]; j++) {
-      seen[i + j] += seen[i];
+      copies[i + j] += copies[i];
     }
   }
-  return Object.values(seen).reduce((a, b) => a + b, 0);
+  return copies.reduce((a, b) => a + b, 0);
 }

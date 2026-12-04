@@ -1,3 +1,4 @@
+// for every column, its letters sorted from the most common to the least common
 function solve(input) {
   return input
     .split("\n")
@@ -10,21 +11,20 @@ function solve(input) {
       });
     }, [])
     .map(occurrences => {
-      return Object.keys(occurrences)
-        .map(x => ({ letter: x, times: occurrences[x] }))
-        .sort((a, b) => b.times - a.times)
-        .map(x => x.letter);
+      return Object.keys(occurrences).sort(
+        (a, b) => occurrences[b] - occurrences[a],
+      );
     });
 }
 
 export function part1(input) {
   return solve(input)
-    .map(x => x.shift())
+    .map(letters => letters.at(0))
     .join("");
 }
 
 export function part2(input) {
   return solve(input)
-    .map(x => x.pop())
+    .map(letters => letters.at(-1))
     .join("");
 }

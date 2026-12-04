@@ -1,3 +1,4 @@
+// the number of objects that x orbits, directly and indirectly
 function calc(map, x) {
   if (map[x] === undefined) {
     return 0;
@@ -28,6 +29,7 @@ export function part2(input) {
     } else if (orbit[1] === "SAN") {
       destination = orbit[0];
     }
+    // a transfer can go either way, to the orbited object or to an orbiting one
     map[orbit[1]] = (map[orbit[1]] || []).concat([orbit[0]]);
     map[orbit[0]] = (map[orbit[0]] || []).concat([orbit[1]]);
   });

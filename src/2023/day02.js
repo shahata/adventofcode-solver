@@ -1,7 +1,7 @@
 function parse(input) {
   let lines = input.split("\n");
   return lines.map(line => {
-    let [game, ...rounds] = line.split(/[:; ] /);
+    let [game, ...rounds] = line.split(/[:;] /);
     game = +game.split(" ")[1];
     rounds = rounds.map(round => {
       return round.split(", ").map(d => {
@@ -15,14 +15,9 @@ function parse(input) {
 
 export function part1(input) {
   let games = parse(input);
+  let limits = { red: 12, green: 13, blue: 14 };
   let good = games.filter(({ rounds }) =>
-    rounds.flat().every(({ color, count }) => {
-      return (
-        (color === "red" && count <= 12) ||
-        (color === "green" && count <= 13) ||
-        (color === "blue" && count <= 14)
-      );
-    }),
+    rounds.flat().every(({ color, count }) => count <= limits[color]),
   );
   return good.reduce((acc, { game }) => acc + game, 0);
 }
@@ -30,6 +25,7 @@ export function part1(input) {
 export function part2(input) {
   let games = parse(input);
   let powers = games.map(({ rounds }) => {
+    // the fewest cubes needed of each color is the most that was ever shown
     let max = ["red", "green", "blue"].map(c => {
       let counts = rounds.flat().filter(({ color }) => color === c);
       return Math.max(...counts.map(({ count }) => count), 0);

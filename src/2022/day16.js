@@ -1,3 +1,4 @@
+// minutes to walk from one valve to every other valve
 function distances(valves, from) {
   let result = { [from]: 0 };
   let queue = [from];
@@ -20,6 +21,7 @@ function parse(input) {
     );
     valves[id] = { id, rate: +rate, destination: destination.split(", ") };
   });
+  // valves with no flow are never worth opening, they only matter as distance
   let useful = Object.values(valves).filter(valve => valve.rate > 0);
   let start = distances(valves, "AA");
   return {
@@ -32,7 +34,8 @@ function parse(input) {
   };
 }
 
-// best[mask] is the most pressure released by opening exactly the valves in mask
+// best[mask] is the most pressure released by opening exactly the valves in
+// mask (one bit per useful valve)
 function bestPerSet({ rates, fromStart, between }, time) {
   let best = new Int32Array(1 << rates.length);
   function visit(current, open, remaining, pressure) {
@@ -65,6 +68,7 @@ export function part2(input) {
       }
     }
   }
+  // the elephant gets whatever valves the human leaves alone
   let all = best.length - 1;
   let max = 0;
   for (let human = 0; human < best.length; human++) {

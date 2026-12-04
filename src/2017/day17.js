@@ -18,6 +18,8 @@ export function part1(input, lookFor = 2017) {
   ];
 }
 
+// 50 million values are too many to really insert, so the buffer is not kept:
+// it is enough to track the position of 0 and the last value inserted after it
 function add2({ steps, current, zeroPosition, result }, number) {
   current = ((current + steps) % number) + 1;
   if (current === zeroPosition + 1) {

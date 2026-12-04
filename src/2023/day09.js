@@ -1,13 +1,13 @@
+// each line of the report is followed by the sequence of differences between
+// its values, then the differences of that sequence, and so on until we get
+// to a sequence of all zeros
 function solve(input, fn) {
   let sequences = input.split("\n").map(line => line.split(" ").map(Number));
   let histories = sequences.map(sequence => {
     let history = [sequence];
     let differences = sequence;
     while (differences.some(x => x !== 0)) {
-      differences = differences.reduce(
-        (acc, curr, i, arr) => (i === 0 ? acc : acc.concat(curr - arr[i - 1])),
-        [],
-      );
+      differences = differences.slice(1).map((x, i) => x - differences[i]);
       history.push(differences);
     }
     return history;

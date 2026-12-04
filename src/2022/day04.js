@@ -1,31 +1,26 @@
+function parse(input) {
+  return input.split("\n").map(pair =>
+    pair.split(",").map(range => {
+      let [from, to] = range.split("-").map(x => +x);
+      return { from, to };
+    }),
+  );
+}
+
+function contains(a, b) {
+  return a.from <= b.from && b.to <= a.to;
+}
+
+function overlaps(a, b) {
+  return a.from <= b.to && b.from <= a.to;
+}
+
 export function part1(input) {
-  let count = 0;
-  let pairs = input
-    .split("\n")
-    .map(pair => pair.split(",").map(x => x.split("-").map(x => +x)));
-  for (let pair of pairs) {
-    let [a, b] = pair;
-    if (a[0] >= b[0] && a[1] <= b[1]) {
-      count++;
-    } else if (b[0] >= a[0] && b[1] <= a[1]) {
-      count++;
-    }
-  }
-  return count;
+  let pairs = parse(input);
+  return pairs.filter(([a, b]) => contains(a, b) || contains(b, a)).length;
 }
 
 export function part2(input) {
-  let count = 0;
-  let pairs = input
-    .split("\n")
-    .map(pair => pair.split(",").map(x => x.split("-").map(x => +x)));
-  for (let pair of pairs) {
-    let [a, b] = pair;
-    if (a[0] >= b[0] && a[0] <= b[1]) {
-      count++;
-    } else if (b[0] >= a[0] && b[0] <= a[1]) {
-      count++;
-    }
-  }
-  return count;
+  let pairs = parse(input);
+  return pairs.filter(([a, b]) => overlaps(a, b)).length;
 }

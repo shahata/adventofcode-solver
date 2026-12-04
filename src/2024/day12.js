@@ -1,3 +1,7 @@
+// Finds the cells of the region that contains the given cell and the fence
+// pieces around it. Pieces are grouped by the line they are on: the two rows
+// (or columns) they separate, inside one first, so fences facing opposite
+// ways are kept apart. Each group holds the positions of its pieces.
 function walk(map, x, y) {
   let queue = [{ x, y }];
   let cells = new Set([`${x},${y}`]);
@@ -37,16 +41,17 @@ function forEachRegion(input, fn) {
     for (let x = 0; x < map[y].length; x++) {
       if (visited.has(`${x},${y}`)) continue;
       let { cells, walls } = walk(map, x, y);
-      visited = visited.union(cells);
+      cells.forEach(cell => visited.add(cell));
       fn(cells, walls);
     }
   }
 }
 
+// a side is a run of consecutive fence pieces on the same line
 function countSides(walls) {
   let sides = 0;
-  walls.forEach(cells => {
-    let points = [...cells].sort((a, b) => a - b);
+  walls.forEach(pieces => {
+    let points = [...pieces].sort((a, b) => a - b);
     for (let i = 0; i < points.length; i++) {
       if (points[i] + 1 !== points[i + 1]) sides++;
     }

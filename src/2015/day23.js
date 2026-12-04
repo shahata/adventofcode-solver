@@ -3,13 +3,15 @@ const operations = {
   tpl: (state, p1) => ({ ...state, [p1]: state[p1] * 3, next: state.next + 1 }),
   inc: (state, p1) => ({ ...state, [p1]: state[p1] + 1, next: state.next + 1 }),
   jmp: (state, p1) => ({ ...state, next: state.next + p1 }),
+  // jump if even
   jie: (state, p1, p2) => ({
     ...state,
-    next: state.next + (state[p1] % 2 ? 1 : p2),
+    next: state.next + (state[p1] % 2 === 0 ? p2 : 1),
   }),
+  // jump if one (not odd)
   jio: (state, p1, p2) => ({
     ...state,
-    next: state.next + (state[p1] !== 1 ? 1 : p2),
+    next: state.next + (state[p1] === 1 ? p2 : 1),
   }),
 };
 
@@ -21,15 +23,12 @@ function run(state, instructions) {
   return state;
 }
 
+// a parameter is either a register name (a/b) or a signed jump offset
 function parse(input) {
-  return input
-    .split("\n")
-    .map(x => {
-      return x
-        .match(/^(\w+) ([\w+-]+)(?:, ([\w+-]+))?$/)
-        .map(x => (x && x.match(/^[+-]/) ? +x : x));
-    })
-    .map(([, op, p1, p2]) => ({ op, p1, p2 }));
+  return input.split("\n").map(line => {
+    let [op, p1, p2] = line.split(/,? /).map(x => (x.match(/^[+-]/) ? +x : x));
+    return { op, p1, p2 };
+  });
 }
 
 export function part1(input) {

@@ -1,53 +1,45 @@
-// ev dec -705 if cag != 2
-// b dec -195 if ty >= -8
-// red dec -404 if v > -7
-// d inc -971 if k >= -9
-// k inc 303 if k > -8
+let operations = {
+  "inc": (a, b) => a + b,
+  "dec": (a, b) => a - b,
+  ">": (a, b) => a > b,
+  "<": (a, b) => a < b,
+  ">=": (a, b) => a >= b,
+  "<=": (a, b) => a <= b,
+  "==": (a, b) => a === b,
+  "!=": (a, b) => a !== b,
+};
 
+// each line looks like: b inc 5 if a > 1
 function parse(input) {
-  let dic = {
-    "inc": (a, b) => a + b,
-    "dec": (a, b) => a - b,
-    ">": (a, b) => a > b,
-    "<": (a, b) => a < b,
-    ">=": (a, b) => a >= b,
-    "<=": (a, b) => a <= b,
-    "==": (a, b) => a === b,
-    "!=": (a, b) => a !== b,
-  };
-  return input.split("\n").map(x => {
-    let [variable, operator, param, , compVariable, compOperator, compParam] =
-      x.split(/\s+/);
-    return state => {
-      state[variable] = state[variable] || 0;
-      state[compVariable] = state[compVariable] || 0;
-      if (dic[compOperator](state[compVariable], +compParam)) {
-        state[variable] = dic[operator](state[variable], +param);
+  return input.split("\n").map(line => {
+    let [register, operator, amount, , compRegister, compOperator, compValue] =
+      line.split(/\s+/);
+    return registers => {
+      registers[register] = registers[register] || 0;
+      registers[compRegister] = registers[compRegister] || 0;
+      if (operations[compOperator](registers[compRegister], +compValue)) {
+        registers[register] = operations[operator](
+          registers[register],
+          +amount,
+        );
       }
-      return state;
+      return registers;
     };
   });
 }
 
-function execute(commands) {
-  return commands.reduce((state, cmd) => cmd(state), {});
-}
-
-function executeMax(commands) {
-  let state = {};
-  return commands.map(cmd => max(cmd(state)));
-}
-
 function max(registers) {
-  return Object.values(registers)
-    .sort((a, b) => a - b)
-    .pop();
+  return Math.max(...Object.values(registers));
 }
 
 export function part1(input) {
-  return max(execute(parse(input)));
+  let registers = {};
+  parse(input).forEach(instruction => instruction(registers));
+  return max(registers);
 }
 
 export function part2(input) {
-  return max(executeMax(parse(input)));
+  let registers = {};
+  let highest = parse(input).map(instruction => max(instruction(registers)));
+  return Math.max(...highest);
 }

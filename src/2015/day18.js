@@ -1,3 +1,7 @@
+function parse(input) {
+  return input.split("\n").map(x => x.split("").map(c => c === "#"));
+}
+
 function life(grid, stuck) {
   function calc(state, i, j) {
     let adjacent = [
@@ -23,17 +27,21 @@ function life(grid, stuck) {
   );
 }
 
+function countLights(grid) {
+  return grid.flat().filter(x => x).length;
+}
+
 export function part1(input, steps = 100) {
-  let grid1 = input.split("\n").map(x => x.split("").map(c => c === "#"));
-  let result = new Array(steps).fill().reduce(x => life(x), grid1);
-  return result.reduce((prev, row) => prev.concat(row)).filter(x => x).length;
+  let grid = parse(input);
+  for (let i = 0; i < steps; i++) grid = life(grid);
+  return countLights(grid);
 }
 
 export function part2(input, steps = 100) {
-  let grid1 = input.split("\n").map(x => x.split("").map(c => c === "#"));
+  let grid = parse(input);
   let corner = (i, j) =>
-    (i === 0 || i === grid1.length - 1) && (j === 0 || j === grid1.length - 1);
-  let grid2 = grid1.map((row, i) => row.map((cell, j) => cell || corner(i, j)));
-  let result = new Array(steps).fill().reduce(x => life(x, corner), grid2);
-  return result.reduce((prev, row) => prev.concat(row)).filter(x => x).length;
+    (i === 0 || i === grid.length - 1) && (j === 0 || j === grid[i].length - 1);
+  grid = grid.map((row, i) => row.map((cell, j) => cell || corner(i, j)));
+  for (let i = 0; i < steps; i++) grid = life(grid, corner);
+  return countLights(grid);
 }

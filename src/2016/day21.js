@@ -1,5 +1,10 @@
 const regexp =
   /^(swap position|swap letter|rotate based|rotate|reverse positions|move position) ([^\s]+)\s.*\s([^\s]+)$/;
+// The operations are done with regular expressions:
+// - swapping and reversing use ^(.{a})(.)(.{b-a-1})(.)(.*)$ which splits the
+//   string to the first a letters, the letter at position a, the letters in
+//   between, the letter at position b and the rest
+// - rotating splits the string in two and swaps the halves
 const ops = {
   "swap position": (a, b) => str => {
     [a, b] = [+a, +b].sort((a, b) => a - b);
@@ -23,6 +28,8 @@ const ops = {
       .reverse()
       .join("");
   },
+  // the number of steps depends on where the letter was before rotating, so
+  // we try all the places it could have been in and look for one that fits
   "un rotate based": (a, b) => str => {
     return new Array(str.length)
       .fill()
@@ -59,6 +66,8 @@ const ops = {
   },
 };
 
+// "rotate left 3 steps" is turned into "rotate left steps 3", so that the
+// parameters are always the third word and the last word of the instruction
 function parse(input, fn) {
   return input
     .split("\n")
@@ -73,6 +82,7 @@ function parse(input, fn) {
     .map(cmd => ops[cmd[0]](cmd[1], cmd[2]));
 }
 
+// swapping and reversing undo themselves when simply done again
 function undo(x) {
   switch (x[0]) {
     case "rotate":

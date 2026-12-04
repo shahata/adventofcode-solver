@@ -6,7 +6,10 @@
 //   return result;
 // }
 
+// holding the button for i ms gives a distance of (time - i) * i, which is
+// symmetric: if i is the shortest hold that wins, time - i is the longest
 function solve(time, distance) {
+  // (time - i) * i < time * i, so anything below distance / time can't win
   for (let i = Math.floor(distance / time); i <= time; i++) {
     if ((time - i) * i > distance) {
       return time - i * 2 + 1;

@@ -2,6 +2,7 @@ let R = { x: +1, y: 0, d: "right" };
 let L = { x: -1, y: 0, d: "left" };
 let U = { x: 0, y: -1, d: "up" };
 let D = { x: 0, y: +1, d: "down" };
+// where a beam goes next, by the tile it is on and the direction it moves in
 let answers = {
   ".": { right: [R], left: [L], up: [U], down: [D] },
   "/": { right: [U], left: [D], up: [R], down: [L] },
@@ -11,6 +12,8 @@ let answers = {
 };
 
 export function part1(input, start = { x: 0, y: 0, d: "right" }) {
+  // each tile remembers the directions of the beams that already passed it,
+  // a beam that repeats one of them is not going to energize anything new
   let init = cell => ({ cell, beams: [] });
   let map = input.split("\n").map(line => line.split("").map(init));
   let queue = [start];

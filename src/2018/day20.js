@@ -11,6 +11,11 @@ const unique = arr =>
     .sort((a, b) => a.x - b.x || a.y - b.y)
     .filter((p, i, a) => !a[i - 1] || pos(p) !== pos(a[i - 1]));
 
+// Walks the path from `current` and marks the rooms and doors it passes on the
+// map (a door is half way between two rooms, so rooms are two steps apart).
+// When it gets to a "(" it collects the options up to the matching ")", walks
+// each of them, and then walks the rest of the path from wherever each option
+// ended. Returns all the rooms the path can end in.
 function traverse(current, path, map) {
   let next;
   while (path.length > 0 && next !== "(") {
@@ -47,6 +52,7 @@ function traverse(current, path, map) {
   }
 }
 
+// number of doors on the shortest path to every room
 function calc(input) {
   let start = { x: 0, y: 0 };
   let map = new Map();

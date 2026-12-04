@@ -1,15 +1,16 @@
-export function part1(input) {
+// sum of the digits that match the digit `offset` places ahead (circularly)
+function captcha(input, offset) {
   return input
     .split("")
     .map(Number)
-    .filter((x, i, arr) => x === arr[(i + 1) % arr.length])
+    .filter((x, i, arr) => x === arr[(i + offset) % arr.length])
     .reduce((sum, x) => sum + x, 0);
 }
 
+export function part1(input) {
+  return captcha(input, 1);
+}
+
 export function part2(input) {
-  return input
-    .split("")
-    .map(Number)
-    .filter((x, i, arr) => x === arr[(i + arr.length / 2) % arr.length])
-    .reduce((sum, x) => sum + x, 0);
+  return captcha(input, input.length / 2);
 }

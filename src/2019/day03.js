@@ -27,11 +27,19 @@ function draw(map, line, id) {
   });
 }
 
-export function part1(input) {
+// maps every position to the ids of the wires that pass through it (the ids
+// are 1 and 2, so their sum is 3 only in an intersection of both wires) and
+// to the sum of the steps each of those wires took to get there
+function parse(input) {
   let [line1, line2] = input.split("\n");
   let map = new Map();
   draw(map, line1, 1);
   draw(map, line2, 2);
+  return map;
+}
+
+export function part1(input) {
+  let map = parse(input);
   let distances = Array.from(map.entries())
     .filter(entry => entry[1].ids === 3)
     .map(entry => {
@@ -44,10 +52,7 @@ export function part1(input) {
 }
 
 export function part2(input) {
-  let [line1, line2] = input.split("\n");
-  let map = new Map();
-  draw(map, line1, 1);
-  draw(map, line2, 2);
+  let map = parse(input);
   let distances = Array.from(map.values())
     .filter(x => x.ids === 3)
     .map(x => x.tracks);

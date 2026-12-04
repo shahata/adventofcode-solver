@@ -1,12 +1,14 @@
-function correct(update, rules) {
+// finds two pages which are printed in the wrong order according to some rule
+function findViolation(update, rules) {
   for (let i = 0; i < update.length; i++) {
     for (let j = 0; j < i; j++) {
-      if (rules.has(`${update[i]}|${update[j]}`)) {
-        return () => ([update[i], update[j]] = [update[j], update[i]]);
-      }
+      if (rules.has(`${update[i]}|${update[j]}`)) return [i, j];
     }
   }
-  return true;
+}
+
+function middlePage(update) {
+  return update[(update.length - 1) / 2];
 }
 
 function parse(input) {
@@ -20,9 +22,7 @@ export function part1(input) {
   let sum = 0;
   let [rules, updates] = parse(input);
   for (let update of updates) {
-    if (correct(update, rules) === true) {
-      sum += update[(update.length - 1) / 2];
-    }
+    if (!findViolation(update, rules)) sum += middlePage(update);
   }
   return sum;
 }
@@ -31,13 +31,15 @@ export function part2(input) {
   let sum = 0;
   let [rules, updates] = parse(input);
   for (let update of updates) {
-    if (correct(update, rules) !== true) {
-      let fix;
-      while (fix !== true) {
-        fix = correct(update, rules);
-        if (typeof fix === "function") fix();
+    let violation = findViolation(update, rules);
+    if (violation) {
+      // keep swapping misplaced pairs until there are none left
+      while (violation) {
+        let [i, j] = violation;
+        [update[i], update[j]] = [update[j], update[i]];
+        violation = findViolation(update, rules);
       }
-      sum += update[(update.length - 1) / 2];
+      sum += middlePage(update);
     }
   }
   return sum;

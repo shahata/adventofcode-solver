@@ -1,40 +1,50 @@
 function parse(input) {
   let map = input.split("\n").map(line => line.split(""));
-  let dic = new Map();
+  let antennas = new Map();
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[y].length; x++) {
       if (map[y][x] !== ".") {
-        let key = map[y][x];
-        dic.set(key, (dic.get(key) || []).concat({ x, y }));
+        let frequency = map[y][x];
+        let points = antennas.get(frequency) || [];
+        antennas.set(frequency, points.concat({ x, y }));
       }
     }
   }
-  return { map, dic };
+  return { map, antennas };
 }
 
-function pairs(dic, fn) {
-  for (let points of dic.values()) {
+// calls fn for every ordered pair of antennas with the same frequency, passing
+// the first antenna and the step that leads from it to the second one
+function forEachPair(antennas, fn) {
+  for (let points of antennas.values()) {
     for (let point of points) {
       for (let other of points) {
         if (point !== other) {
-          fn(point, point.x - other.x, point.y - other.y);
+          fn(point, other.x - point.x, other.y - point.y);
         }
       }
     }
   }
 }
-export function part1(input) {
-  let { map, dic } = parse(input);
-  pairs(dic, ({ x, y }, dx, dy) => {
-    if (map[y - dy * 2]?.[x - dx * 2]) map[y - dy * 2][x - dx * 2] = "#";
-  });
+
+function countAntinodes(map) {
   return map.reduce((sum, line) => sum + line.filter(c => c === "#").length, 0);
 }
 
-export function part2(input) {
-  let { map, dic } = parse(input);
-  pairs(dic, ({ x, y }, dx, dy) => {
-    while (map[y - dy]?.[x - dx]) map[(y -= dy)][(x -= dx)] = "#";
+export function part1(input) {
+  let { map, antennas } = parse(input);
+  forEachPair(antennas, ({ x, y }, dx, dy) => {
+    // one step beyond the second antenna (each pair is visited in both orders)
+    if (map[y + dy * 2]?.[x + dx * 2]) map[y + dy * 2][x + dx * 2] = "#";
   });
-  return map.reduce((sum, line) => sum + line.filter(c => c === "#").length, 0);
+  return countAntinodes(map);
+}
+
+export function part2(input) {
+  let { map, antennas } = parse(input);
+  forEachPair(antennas, ({ x, y }, dx, dy) => {
+    // every step from the second antenna onwards, until leaving the map
+    while (map[y + dy]?.[x + dx]) map[(y += dy)][(x += dx)] = "#";
+  });
+  return countAntinodes(map);
 }

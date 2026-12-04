@@ -17,6 +17,9 @@ function valueAt(route, { x, y }) {
   return route[y] && route[y][x];
 }
 
+// can the packet step on this value? when turning to `direction`, a line that
+// runs perpendicular to it is another part of the path that just passes next
+// to the corner (the examples in the tests use "." for empty space)
 function road(value, direction) {
   let roads = { right: "|", left: "|", up: "-", down: "-" };
   return ![".", " ", undefined, roads[direction]].includes(value);

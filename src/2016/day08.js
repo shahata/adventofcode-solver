@@ -4,62 +4,60 @@ function init(width, height) {
   return new Array(height).fill().map(() => new Array(width).fill(false));
 }
 
-function rect(state, x, y) {
-  for (let j = 0; j < y; j++) {
-    for (let i = 0; i < x; i++) {
-      state[j][i] = true;
+function rect(screen, width, height) {
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      screen[y][x] = true;
     }
   }
-  return state;
+  return screen;
 }
 
-function rotateRow(state, x, y) {
-  let moved = state[y].splice(-x, x);
-  state[y] = moved.concat(state[y]);
-  return state;
+// pixels that fall off the right end appear at the left end
+function rotateRow(screen, y, by) {
+  let moved = screen[y].splice(-by, by);
+  screen[y] = moved.concat(screen[y]);
+  return screen;
 }
 
-function flip(state) {
-  return state[0].map((x, i) => state.map(row => row[i]));
+// turns rows into columns and columns into rows
+function flip(screen) {
+  return screen[0].map((_, i) => screen.map(row => row[i]));
 }
 
-function rotateColumn(state, x, y) {
-  return flip(rotateRow(flip(state), y, x));
-}
-
-function flatten(screen) {
-  return screen.reduce((all, row) => all.concat(row), []);
+// rotating a column is the same as rotating a row of the flipped screen
+function rotateColumn(screen, x, by) {
+  return flip(rotateRow(flip(screen), x, by));
 }
 
 function parseCommand(command) {
   if (command.startsWith("rect")) {
-    let [, x, y] = command.match(/^rect (\d+)x(\d+)$/);
-    return state => rect(state, +x, +y);
+    let [, width, height] = command.match(/^rect (\d+)x(\d+)$/);
+    return screen => rect(screen, +width, +height);
   } else if (command.startsWith("rotate row")) {
-    let [, y, x] = command.match(/^rotate row y=(\d+) by (\d+)$/);
-    return state => rotateRow(state, +x, +y);
+    let [, y, by] = command.match(/^rotate row y=(\d+) by (\d+)$/);
+    return screen => rotateRow(screen, +y, +by);
   } else if (command.startsWith("rotate column")) {
-    let [, x, y] = command.match(/^rotate column x=(\d+) by (\d+)$/);
-    return state => rotateColumn(state, +x, +y);
+    let [, x, by] = command.match(/^rotate column x=(\d+) by (\d+)$/);
+    return screen => rotateColumn(screen, +x, +by);
   }
 }
 
 function solve(input, width, height) {
-  let screen = init(width, height);
   return input
     .split("\n")
     .map(parseCommand)
-    .reduce((state, fn) => fn(state), screen);
+    .reduce((screen, command) => command(screen), init(width, height));
 }
 
 export function part1(input, width = 50, height = 6) {
-  let final = solve(input, width, height);
-  return flatten(final).filter(x => x).length;
+  let screen = solve(input, width, height);
+  return screen.flat().filter(lit => lit).length;
 }
 
 export function part2(input, width = 50, height = 6) {
-  let final = solve(input, width, height);
+  let screen = solve(input, width, height);
   return ocr(
-    final.map(row => `${row.map(x => (x ? "#" : ".")).join("")}`).join("\n"),
+    screen.map(row => row.map(lit => (lit ? "#" : ".")).join("")).join("\n"),
   );
 }

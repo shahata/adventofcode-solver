@@ -1,15 +1,17 @@
 import { combinations } from "combinatorial-generators";
 
+function parse(input) {
+  return input.split("\n").map(Number);
+}
+
 export function part1(input) {
-  let items = input.split("\n").map(Number);
-  for (let x of combinations(items, 2)) {
-    if (x[0] + x[1] === 2020) return x[0] * x[1];
+  for (let [a, b] of combinations(parse(input), 2)) {
+    if (a + b === 2020) return a * b;
   }
 }
 
 export function part2(input) {
-  let items = input.split("\n").map(Number);
-  for (let x of combinations(items, 3)) {
-    if (x[0] + x[1] + x[2] === 2020) return x[0] * x[1] * x[2];
+  for (let [a, b, c] of combinations(parse(input), 3)) {
+    if (a + b + c === 2020) return a * b * c;
   }
 }

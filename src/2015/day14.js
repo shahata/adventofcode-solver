@@ -13,13 +13,13 @@ function parse(input) {
 
 function run(race, seconds) {
   for (let i = 0; i < seconds; i++) {
-    race = race.map(x => {
-      let ran = i % (x.fly + x.rest) < x.fly;
-      x.distance += ran ? x.speed : 0;
-      return x;
+    race.forEach(x => {
+      let flying = i % (x.fly + x.rest) < x.fly;
+      if (flying) x.distance += x.speed;
     });
 
-    let lead = race.reduce((prev, x) => Math.max(prev, x.distance), 0);
+    // every reindeer tied for the lead gets a point
+    let lead = Math.max(...race.map(x => x.distance));
     race.filter(x => x.distance === lead).forEach(x => x.points++);
   }
   return race;
@@ -27,10 +27,10 @@ function run(race, seconds) {
 
 export function part1(input, seconds = 2503) {
   let race = run(parse(input), seconds);
-  return race.reduce((prev, x) => Math.max(prev, x.distance), 0);
+  return Math.max(...race.map(x => x.distance));
 }
 
 export function part2(input, seconds = 2503) {
   let race = run(parse(input), seconds);
-  return race.reduce((prev, x) => Math.max(prev, x.points), 0);
+  return Math.max(...race.map(x => x.points));
 }

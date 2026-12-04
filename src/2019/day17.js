@@ -33,6 +33,7 @@ function getNeighbors(map, x, y) {
   ].filter(c => c === "#");
 }
 
+// how many steps of scaffold are there from x,y in the direction c
 function getLine(map, x, y, c) {
   let move = {
     "^": ({ x, y }) => ({ x, y: y - 1 }),
@@ -47,6 +48,9 @@ function getLine(map, x, y, c) {
   return Math.abs(point.x - x) + Math.abs(point.y - y) - 1;
 }
 
+// the scaffold is one long line that crosses itself, so the robot visits all
+// of it by always going straight until the scaffold ends and then turning to
+// the side where it continues. the result looks like ["L", 10, "R", 8, ...]
 function findRoute(map) {
   let result = [];
   let c = map
@@ -101,6 +105,9 @@ export function part1(input) {
 export function part2(input) {
   let map = createMap(input);
   let route = findRoute(map).join(",");
+  // split the route to three movement functions of at most 20 characters:
+  // the route starts with A, then A may repeat, then comes B, then A and B may
+  // repeat, then comes C and then all of them may repeat until the route ends
   let [, A, B, C] = `${route},`.match(
     /^(.{1,20}),(?:\1,)*(.{1,20}),(?:\1,|\2,)*(.{1,20}),(?:\1,|\2,|\3,)*$/,
   );

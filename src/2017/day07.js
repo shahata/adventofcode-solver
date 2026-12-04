@@ -14,6 +14,10 @@ function parse(input) {
   }, {});
 }
 
+// returns the total weight of a program and everything above it. the
+// recursion gets to the highest unbalanced program first, where the one child
+// that is different from its siblings is the program with the wrong weight,
+// so the weight it should have is thrown to stop the whole recursion
 function rightWeight(programs, name) {
   if (!programs[name].children) {
     return programs[name].weight;

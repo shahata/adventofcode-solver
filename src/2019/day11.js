@@ -30,6 +30,7 @@ export function part1(input, map = {}) {
   let position = { x: 0, y: 0 };
   let outputMode = true;
 
+  // the robot outputs in pairs: a color to paint and then a turn to make
   function write(value) {
     if (outputMode) {
       map[`${position.x},${position.y}`].value = value;
@@ -50,12 +51,13 @@ export function part1(input, map = {}) {
   }
 
   let user = { input: read, output: write, base: 0 };
-  let ops = input.split(",").map(Number);
+  let memory = input.split(",").map(Number);
   let ip = 0;
 
-  while (ops[ip] % 100 !== 99) {
-    ip = execute(ops, ip, user);
+  while (memory[ip] % 100 !== 99) {
+    ip = execute(memory, ip, user);
   }
+  // the robot paints every panel it reads the color of
   return Object.values(map).length;
 }
 
@@ -66,6 +68,8 @@ export function part2(input) {
   let coordinates = Object.keys(map)
     .map(k => k.split(",").map(i => +i))
     .sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  // the first panel of the top row and the last panel of the bottom row
+  // that the robot visited are the corners of the registration identifier
   let first = coordinates.at(0);
   let last = coordinates.at(-1);
   let lines = [];

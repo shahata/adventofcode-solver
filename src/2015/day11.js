@@ -1,7 +1,7 @@
 const abc = "abcdefghijklmnopqrstuvwxyz";
-const subStrings = abc
+const straights = abc
   .split("")
-  .map((x, i) => abc.substr(i, 3))
+  .map((x, i) => abc.slice(i, i + 3))
   .filter(x => x.length === 3);
 
 function ok(s) {
@@ -9,7 +9,7 @@ function ok(s) {
     s.match(/^[a-z]*$/) &&
     s.match(/^[^iol]*$/) &&
     s.match(/(.)\1.*(.)\2/) &&
-    subStrings.some(sub => s.indexOf(sub) > -1)
+    straights.some(straight => s.includes(straight))
   );
 }
 

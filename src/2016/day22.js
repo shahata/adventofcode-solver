@@ -22,17 +22,17 @@ function cellId({ x, y }) {
   return `${x}-${y}`;
 }
 
+// `start` is the empty node, `data` is the node holding the goal data and
+// walls are the nodes holding more data than the empty node can ever take
 function build(nodes) {
-  let big = Math.floor(
-    Math.log10(nodes.sort((a, b) => a.used - b.used).at(-1).used),
-  );
+  let empty = nodes.find(node => node.used === 0);
   let map = {};
   let start,
     data = { x: 0, y: 0 };
   nodes.forEach(node => {
     let [, x, y] = node.name.match(/x(\d+)-y(\d+)$/).map(Number);
-    map[cellId({ x, y })] = { wall: Math.floor(Math.log10(node.used)) === big };
-    start = node.used === 0 ? { x, y } : start;
+    map[cellId({ x, y })] = { wall: node.used > empty.size };
+    start = node === empty ? { x, y } : start;
     data = y === 0 && x > data.x ? { x, y } : data;
   });
   return { map, start, data };
@@ -69,6 +69,14 @@ export function part1(input) {
   return solve1(nodes).length;
 }
 
+// This relies on how the puzzle grids are built (as shown in the example):
+// there is a single empty node, a few huge nodes which act as walls, and all
+// other nodes are interchangeable. So the only possible moves are into the
+// empty node, which makes this a sliding puzzle where we move the empty spot:
+// 1. bring the empty spot to the left of the goal data
+// 2. move the goal data into the empty spot, which takes it one step left
+// 3. every additional step left takes 5 moves: 4 to bring the empty spot
+//    around the goal data and back to its left, and 1 to move the goal data
 export function part2(input) {
   let nodes = parse(input);
   let { map, start, data } = build(nodes);

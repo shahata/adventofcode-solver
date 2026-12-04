@@ -1,5 +1,6 @@
 const abc = " ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+// completes the first step, alphabetically, that is ready to begin
 function next(prerequisites, done) {
   let options = [];
   for (let [step, prerequisite] of prerequisites) {
@@ -10,6 +11,8 @@ function next(prerequisites, done) {
   done.push(options.sort().shift());
 }
 
+// jumps to the time the next step in progress is finished,
+// then hands out the steps that are ready to begin to idle workers
 function next2(prerequisites, done, pending, workers, base) {
   let now = 0;
   if (pending.length) {
@@ -51,8 +54,7 @@ function parse(input) {
 export function part1(input) {
   let done = [];
   let prerequisites = parse(input);
-  let steps = Array.from(prerequisites.keys()).length;
-  while (done.length < steps) {
+  while (done.length < prerequisites.size) {
     next(prerequisites, done);
   }
   return done.join("");
@@ -62,8 +64,7 @@ export function part2(input, workers = 5, base = 60) {
   let done = [];
   let pending = [];
   let prerequisites = parse(input);
-  let steps = Array.from(prerequisites.keys()).length;
-  while (done.length < steps) {
+  while (done.length < prerequisites.size) {
     next2(prerequisites, done, pending, workers, base);
   }
   return done.pop().time;

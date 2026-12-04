@@ -49,6 +49,10 @@ function solvable(area) {
   return false;
 }
 
+// Packing shapes is a hard problem in general, but the real inputs are
+// generous: a region either cannot hold the total area of its presents or
+// has plenty of room to spare. So this is a heuristic: compare areas, and
+// only when it is a close call (like in the examples) actually try to pack.
 function check(area) {
   let { shapes } = area;
   shapes = shapes.map(shape => shape.join("").matchAll(/#/g).toArray().length);

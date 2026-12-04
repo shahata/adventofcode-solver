@@ -1,10 +1,10 @@
-function solve(maze, mutate) {
+function solve(offsets, mutate) {
   let current = 0;
   let steps = 0;
-  while (maze[current] !== undefined) {
-    let prev = maze[current];
-    maze[current] = mutate(maze[current]);
-    current += prev;
+  while (current >= 0 && current < offsets.length) {
+    let offset = offsets[current];
+    offsets[current] = mutate(offset);
+    current += offset;
     steps++;
   }
   return steps;

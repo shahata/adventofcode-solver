@@ -1,20 +1,15 @@
-export function part1(input) {
-  return input.split("\n").filter(x => {
-    let words = x.split(/\s+/).sort();
-    return (
-      words.length === words.filter((x, i, arr) => x !== arr[i + 1]).length
-    );
+function countValid(input, normalize) {
+  return input.split("\n").filter(line => {
+    let words = line.split(/\s+/).map(normalize);
+    return new Set(words).size === words.length;
   }).length;
 }
 
+export function part1(input) {
+  return countValid(input, word => word);
+}
+
 export function part2(input) {
-  return input.split("\n").filter(x => {
-    let words = x
-      .split(/\s+/)
-      .map(x => x.split("").sort().join(""))
-      .sort();
-    return (
-      words.length === words.filter((x, i, arr) => x !== arr[i + 1]).length
-    );
-  }).length;
+  // anagrams become the same word once their letters are sorted
+  return countValid(input, word => word.split("").sort().join(""));
 }

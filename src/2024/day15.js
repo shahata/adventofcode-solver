@@ -1,3 +1,6 @@
+// Tries to move whatever is in the current tile one step in the given
+// direction, pushing boxes ahead of it. Returns the new position, or the
+// current position if something is blocked by a wall.
 function move(map, current, dir) {
   let dest = { ...current };
   if (dir === "v") dest.y++;
@@ -9,6 +12,8 @@ function move(map, current, dir) {
   if (map[dest.y][dest.x] === "[" || map[dest.y][dest.x] === "]") {
     if (dest.x !== current.x) move(map, dest, dir);
     else {
+      // pushing a wide box up or down moves both of its halves, and they must
+      // both be free to move, so first try it out on a copy of the map
       let copy = map.map(row => [...row]);
       let pair = { ...dest };
       pair.x += map[dest.y][dest.x] === "[" ? 1 : -1;
@@ -42,17 +47,17 @@ function parse(input) {
   moves = moves.split("").filter(x => x !== "\n");
   let y = map.findIndex(row => row.includes("@"));
   let x = map[y].findIndex(cell => cell === "@");
-  let current = { x, y };
-  return { map, moves, current };
+  return { map, moves, robot: { x, y } };
 }
 
 export function part1(input) {
-  let { map, moves, current } = parse(input);
-  moves.reduce((current, next) => move(map, current, next), current);
+  let { map, moves, robot } = parse(input);
+  moves.reduce((robot, dir) => move(map, robot, dir), robot);
   return checksum(map);
 }
 
 export function part2(input) {
+  // same rules, just on a map that is twice as wide
   input = input
     .replaceAll("#", "##")
     .replaceAll("O", "[]")

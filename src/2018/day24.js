@@ -32,22 +32,29 @@ function parse(input) {
   return groups;
 }
 
+function effectivePower(group) {
+  return group.units * group.attack;
+}
+
 function effectiveSort(a, b) {
-  return b.units * b.attack - a.units * a.attack || b.initiative - a.initiative;
+  return effectivePower(b) - effectivePower(a) || b.initiative - a.initiative;
 }
 
 function damage(attacking, defending) {
   if (defending.immune.includes(attacking.type)) {
     return 0;
   } else if (defending.weak.includes(attacking.type)) {
-    return attacking.units * attacking.attack * 2;
+    return effectivePower(attacking) * 2;
   } else {
-    return attacking.units * attacking.attack;
+    return effectivePower(attacking);
   }
 }
 
+// fights until only one army is left and returns its groups,
+// or undefined if the armies reach a stalemate
 function battle(groups) {
   while (groups.some(group => group.army !== groups[0].army)) {
+    // target selection
     groups.sort(effectiveSort);
     let options = groups.slice(0);
     let fight = [];
@@ -65,6 +72,7 @@ function battle(groups) {
         fight.push({ attacking, defending });
       }
     });
+    // attacking
     fight.sort((a, b) => b.attacking.initiative - a.attacking.initiative);
     let totalKilled = 0;
     fight.forEach(({ attacking, defending }) => {
@@ -77,6 +85,7 @@ function battle(groups) {
         }
       }
     });
+    // nobody can hurt anybody anymore, this would go on forever
     if (totalKilled === 0) {
       return undefined;
     }
@@ -84,9 +93,12 @@ function battle(groups) {
   return groups;
 }
 
+function countUnits(groups) {
+  return groups.reduce((sum, group) => sum + group.units, 0);
+}
+
 export function part1(input) {
-  let groups = parse(input);
-  return battle(groups).reduce((sum, group) => sum + group.units, 0);
+  return countUnits(battle(parse(input)));
 }
 
 function attempt(input, i) {
@@ -98,13 +110,10 @@ function attempt(input, i) {
     return g;
   });
   let result = battle(boost);
-  return (
-    result &&
-    result[0].army === "Immune System" &&
-    result.reduce((sum, group) => sum + group.units, 0)
-  );
+  return result && result[0].army === "Immune System" && countUnits(result);
 }
 
+// narrows down the boost in big steps first, then tries the last few one by one
 function binarySearch(cb) {
   let start = 0;
   let increment = 2 ** 10;

@@ -6,19 +6,14 @@ export function part1(input) {
   let constellations = 0;
   let lines = input.split("\n");
   let points = lines.map(line => line.split(",").map(Number));
-  points.forEach(p => {
-    p.near = points.filter(q => distance(p, q) <= 3);
-  });
+  // take a point and collect its whole constellation: all the remaining
+  // points that are near it, then all those near them and so on
   while (points.length > 0) {
-    let queue = [points.shift()];
+    let queue = [points.pop()];
     while (queue.length > 0) {
-      queue.shift().near.forEach(p => {
-        let idx = points.indexOf(p);
-        if (idx !== -1) {
-          queue.push(p);
-          points.splice(idx, 1);
-        }
-      });
+      let p = queue.pop();
+      queue.push(...points.filter(q => distance(p, q) <= 3));
+      points = points.filter(q => distance(p, q) > 3);
     }
     constellations++;
   }

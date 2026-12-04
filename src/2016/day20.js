@@ -1,5 +1,7 @@
 const MAX_IP = 4294967295;
 
+// Joins overlapping and adjacent ranges, the result is sorted
+// and there is at least one allowed ip between every two ranges
 function merge(ranges) {
   ranges.sort((a, b) => a[0] - b[0]);
   return ranges.reduce(

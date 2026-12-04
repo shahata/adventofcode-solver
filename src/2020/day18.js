@@ -1,3 +1,4 @@
+// calculates a formula with no parentheses from left to right
 function simple(formula) {
   let result = 0;
   let operation = "+";
@@ -13,6 +14,9 @@ function simple(formula) {
   return result;
 }
 
+// keeps replacing the innermost parentheses with their result. when addition
+// has precedence, every run of additions is replaced with its sum as well, so
+// by the time anything is multiplied the additions around it are already done
 function solve(formula, precedence) {
   while (
     formula.includes("(") ||

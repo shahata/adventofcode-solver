@@ -1,17 +1,16 @@
 function solve(input, validations) {
-  let passports = input
-    .split("\n\n")
-    .map(x =>
-      x
-        .split(/[\n\s]/)
-        .reduce(
-          (obj, f) => ({ ...obj, [f.split(":")[0]]: f.split(":")[1] }),
-          {},
-        ),
+  let passports = input.split("\n\n").map(passport => {
+    return Object.fromEntries(passport.split(/\s+/).map(f => f.split(":")));
+  });
+  return passports.filter(passport => {
+    return Object.keys(validations).every(key =>
+      validations[key](passport[key]),
     );
-  return passports.filter(x => {
-    return Object.keys(validations).every(key => validations[key](x[key]));
   }).length;
+}
+
+function between(n, min, max) {
+  return +n >= min && +n <= max;
 }
 
 export function part1(input) {
@@ -29,15 +28,15 @@ export function part1(input) {
 
 export function part2(input) {
   let validations = {
-    byr: n => n && n.length === 4 && +n >= 1920 && +n <= 2002,
-    iyr: n => n && n.length === 4 && +n >= 2010 && +n <= 2020,
-    eyr: n => n && n.length === 4 && +n >= 2020 && +n <= 2030,
+    byr: n => n && n.length === 4 && between(n, 1920, 2002),
+    iyr: n => n && n.length === 4 && between(n, 2010, 2020),
+    eyr: n => n && n.length === 4 && between(n, 2020, 2030),
     hgt: n => {
       let m = n && n.match(/^(\d+)(cm|in)$/);
       return (
         m &&
-        ((m[2] === "cm" && +m[1] >= 150 && +m[1] <= 193) ||
-          (m[2] === "in" && +m[1] >= 59 && +m[1] <= 76))
+        ((m[2] === "cm" && between(m[1], 150, 193)) ||
+          (m[2] === "in" && between(m[1], 59, 76)))
       );
     },
     hcl: n => n && !!n.match(/^#[0-9a-f]{6}$/),

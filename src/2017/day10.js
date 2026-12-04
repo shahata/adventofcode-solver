@@ -26,6 +26,7 @@ function solve2(chain, lengths) {
   return result.chain;
 }
 
+// xor of every block of 16 numbers
 function dense(arr) {
   let result = [];
   while (arr.length > 0) {

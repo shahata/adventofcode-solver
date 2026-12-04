@@ -1,13 +1,22 @@
+// maps each button of the pad to its position, X marks the gap
 function topad(str) {
   let result = {};
   let pad = str.split("\n").map(row => row.split(""));
-  pad.map((row, y) => row.map((c, x) => (result[c] = { x, y })));
+  pad.forEach((row, y) => row.forEach((c, x) => (result[c] = { x, y })));
   return result;
 }
 
-let memory = {};
 let keypad = topad("789\n456\n123\nX0A");
 let arrowpad = topad("X^A\n<v>");
+
+// Returns the number of buttons the human has to push in order to get `code`
+// typed on a pad that is controlled through a chain of `robots` arrow pads
+// (the first call is for the numeric keypad, the rest are for arrow pads).
+// Each button is handled on its own since the arm always starts and ends on
+// A: we try all shortest ways to get to the button without passing over the
+// gap (X) and take the one that is cheapest to type one level up the chain.
+// The result depends only on the parameters, so it is safe to cache globally.
+let memory = {};
 function type(code, robots, human = false) {
   if (robots === 0) return code.length;
   if (memory[`${code},${robots}`]) return memory[`${code},${robots}`];

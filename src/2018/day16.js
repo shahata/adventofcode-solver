@@ -18,21 +18,20 @@ const ops = {
 };
 const numbers = arr => arr.map(Number);
 
+// for every sample, the opcode number and the names of all the operations
+// that turn its "before" registers into its "after" registers
 function parseSamples(input) {
   let samples = input.split("\n\n\n\n")[0].split("\n\n");
   return samples.map(sample => {
     let [before, instruction, after] = sample.split("\n");
-    let regex = /\[(\d+), (\d+), (\d+), (\d+)\]/;
-    let [, r1, r2, r3, r4] = numbers(before.match(regex));
-    let [, o1, o2, o3, o4] = numbers(after.match(regex));
-    let [op, ...params] = numbers(instruction.split(" "));
-    let options = Object.keys(ops).filter(op => {
-      let r = [r1, r2, r3, r4];
-      let o = [o1, o2, o3, o4];
-      ops[op](r, ...params);
-      return r.join(",") === o.join(",");
+    let registers = line => numbers(line.match(/\d+/g));
+    let [opcode, ...params] = numbers(instruction.split(" "));
+    let options = Object.keys(ops).filter(name => {
+      let r = registers(before);
+      ops[name](r, ...params);
+      return r.join(",") === registers(after).join(",");
     });
-    return { op, options };
+    return { opcode, options };
   });
 }
 
@@ -41,20 +40,25 @@ export function part1(input) {
 }
 
 export function part2(input) {
-  let result = parseSamples(input);
-  let dic = new Array(Object.keys(ops).length).fill();
-  dic = dic.map(() => Object.keys(ops));
-  result.forEach(({ op, options }) => {
-    dic[op] = dic[op].filter(x => options.includes(x));
+  // names[opcode] holds the operations the opcode might be: start with all of
+  // them and keep only those that are consistent with every sample
+  let names = Object.keys(ops).map(() => Object.keys(ops));
+  parseSamples(input).forEach(({ opcode, options }) => {
+    names[opcode] = names[opcode].filter(x => options.includes(x));
   });
-  while (dic.some(x => x.length > 1)) {
-    let done = dic.filter(x => x.length === 1).map(x => x[0]);
-    dic = dic.map(x => (x.length > 1 ? x.filter(op => !done.includes(op)) : x));
+  // an opcode with a single option left is known, so no other opcode can be it
+  while (names.some(x => x.length > 1)) {
+    let known = names.filter(x => x.length === 1).map(x => x[0]);
+    names = names.map(x =>
+      x.length > 1 ? x.filter(n => !known.includes(n)) : x,
+    );
   }
 
-  let program = input.split("\n\n\n\n").pop();
+  let program = input.split("\n\n\n\n")[1];
   let commands = program.split("\n").map(x => numbers(x.split(" ")));
   let r = [0, 0, 0, 0];
-  commands.forEach(([op, ...params]) => ops[dic[op][0]](r, ...params));
+  commands.forEach(([opcode, ...params]) =>
+    ops[names[opcode][0]](r, ...params),
+  );
   return r[0];
 }

@@ -1,3 +1,5 @@
+// number of # in each column, which is the height plus 1 since it also
+// counts the row that is completely filled
 function toColumns(thing) {
   thing = thing.split("\n");
   return new Array(thing[0].length).fill().map((_, i) => {
@@ -16,6 +18,7 @@ export function part1(input) {
   let count = 0;
   for (let lock of locks) {
     for (let key of keys) {
+      // no overlap means that each column has at most 7 (all rows) filled
       if (lock.every((_, i) => lock[i] + key[i] <= 7)) count++;
     }
   }

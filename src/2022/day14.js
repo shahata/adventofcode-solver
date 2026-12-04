@@ -28,6 +28,8 @@ function parse(input, floor) {
   return cave;
 }
 
+// pours sand until the source is blocked or a unit falls into the abyss,
+// returns how many units came to rest
 function drip(cave) {
   let count = 0;
   let resting = true;

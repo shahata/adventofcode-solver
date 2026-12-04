@@ -1,7 +1,8 @@
-export function part1(input, count = 20) {
-  let monkeys = input.split("\n\n").map(monkey => {
+function parse(input) {
+  return input.split("\n\n").map(monkey => {
     let lines = monkey.split("\n");
     let [, items] = lines[1].split(": ");
+    // the operation is a valid javascript expression, such as "old * 19"
     let [safe] = lines[2].match(/(old|\d+) (\*|\+) (old|\d+)$/);
     return {
       items: items.split(", ").map(x => +x),
@@ -12,12 +13,19 @@ export function part1(input, count = 20) {
       business: 0,
     };
   });
+}
+
+export function part1(input, count = 20, relief = true) {
+  let monkeys = parse(input);
+  // without relief the worry levels grow beyond what a number can hold, but
+  // the monkeys only test divisibility, and keeping just the remainder of
+  // dividing by the product of all their divisors does not change any test
   let base = monkeys.reduce((prev, monkey) => prev * monkey.divisible, 1);
   for (let i = 0; i < count; i++) {
     for (let monkey of monkeys) {
       while (monkey.items.length > 0) {
         let worry = monkey.operation(monkey.items.shift());
-        worry = count > 20 ? worry % base : Math.floor(worry / 3);
+        worry = relief ? Math.floor(worry / 3) : worry % base;
         let target = worry % monkey.divisible === 0 ? monkey.yes : monkey.no;
         monkeys[target].items.push(worry);
         monkey.business++;
@@ -29,5 +37,5 @@ export function part1(input, count = 20) {
 }
 
 export function part2(input) {
-  return part1(input, 10000);
+  return part1(input, 10000, false);
 }

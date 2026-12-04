@@ -1,4 +1,6 @@
 function solve1(destination) {
+  // ring number `radius` around square 1 has 8 * radius squares, so it ends
+  // (at its bottom right corner) with square 8 * (1 + 2 + ... + radius) + 1
   let radius = 0;
   let multiplier = 0;
   while (8 * multiplier + 1 < destination) {
@@ -13,6 +15,8 @@ function solve1(destination) {
     Math.abs(topRight - destination),
     Math.abs(bottomLeft - destination),
   );
+  // a corner is radius * 2 steps away from square 1, and every step from the
+  // nearest corner towards the middle of the side saves one step
   return radius * 2 - Math.min(fromCorner, radius * 2 - fromCorner);
 }
 
@@ -44,18 +48,11 @@ function calc({ position, map }) {
   ].reduce((sum, x) => sum + x);
 }
 
+// spiral: turn left as soon as the square to our left is free
 function direction({ position, direction, map }) {
-  switch (direction) {
-    case "R":
-      return map[toKey(next({ position, direction: "U" }))] ? direction : "U";
-    case "L":
-      return map[toKey(next({ position, direction: "D" }))] ? direction : "D";
-    case "U":
-      return map[toKey(next({ position, direction: "L" }))] ? direction : "L";
-    case "D":
-      return map[toKey(next({ position, direction: "R" }))] ? direction : "R";
-    default:
-  }
+  let turnLeft = { R: "U", U: "L", L: "D", D: "R" };
+  let left = turnLeft[direction];
+  return map[toKey(next({ position, direction: left }))] ? direction : left;
 }
 
 function solve2(destination) {

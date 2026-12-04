@@ -1,4 +1,9 @@
-function signed(map, i, j, check = c => c && c !== "." && Number.isNaN(+c)) {
+function isSymbol(c) {
+  return c && c !== "." && Number.isNaN(+c);
+}
+
+// position of a symbol adjacent to cell i,j (if there is one)
+function signed(map, i, j, check = isSymbol) {
   return [
     { pos: `${i - 1},${j - 1}`, c: map[i - 1]?.[j - 1] },
     { pos: `${i - 1},${j}`, c: map[i - 1]?.[j] },
@@ -11,6 +16,7 @@ function signed(map, i, j, check = c => c && c !== "." && Number.isNaN(+c)) {
   ].find(({ c }) => check(c))?.pos;
 }
 
+// maps the position of every symbol to the numbers adjacent to it
 function parse(input, check) {
   let map = input.split("\n").map(line => line.split(""));
   let signs = {};

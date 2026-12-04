@@ -1,3 +1,9 @@
+function parse(input) {
+  return input.split("\n").map(line => line.split("").map(Number));
+}
+
+// an octopus flashes only at the moment it reaches 10, so even though its
+// energy may keep growing during the step it never flashes twice
 function inc(octopai, i, j) {
   if (octopai[i] !== undefined && octopai[i][j] !== undefined) {
     octopai[i][j]++;
@@ -14,25 +20,32 @@ function inc(octopai, i, j) {
   }
 }
 
-function run(input, steps) {
-  let octopai = input.split("\n").map(line => line.split("").map(Number));
+// runs a single step and returns the number of octopai that flashed
+function step(octopai) {
   let flashes = 0;
-  for (let n = 0; n < steps; n++) {
-    if (octopai.every(line => line.every(octopus => octopus === 0))) {
-      return n;
-    }
-    octopai.forEach((l, i) => l.forEach((o, j) => inc(octopai, i, j)));
-    octopai.forEach((l, i) =>
-      l.forEach((o, j) => o > 9 && ++flashes && (octopai[i][j] = 0)),
-    );
-  }
+  octopai.forEach((line, i) => line.forEach((o, j) => inc(octopai, i, j)));
+  octopai.forEach(line =>
+    line.forEach((octopus, j) => {
+      if (octopus > 9) {
+        flashes++;
+        line[j] = 0;
+      }
+    }),
+  );
   return flashes;
 }
 
 export function part1(input) {
-  return run(input, 100);
+  let octopai = parse(input);
+  let flashes = 0;
+  for (let n = 0; n < 100; n++) flashes += step(octopai);
+  return flashes;
 }
 
 export function part2(input) {
-  return run(input, Infinity);
+  let octopai = parse(input);
+  let total = octopai.length * octopai[0].length;
+  let steps = 1;
+  while (step(octopai) !== total) steps++;
+  return steps;
 }

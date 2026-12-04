@@ -1,9 +1,11 @@
+// turns the ship clockwise by the given degrees
 function turn(direction, count) {
   let compass = { N: 0, E: 90, S: 180, W: 270 };
   let reverse = { 0: "N", 90: "E", 180: "S", 270: "W" };
   return reverse[(compass[direction] + count) % 360];
 }
 
+// rotates the waypoint clockwise around the ship (y grows to the south)
 function turn2(position, count) {
   let rotations = {
     90: ({ x, y }) => ({ x: -1 * y, y: x }),
@@ -13,6 +15,7 @@ function turn2(position, count) {
   return rotations[count](position);
 }
 
+// each operation returns the part of the state that it changes
 let operations = {
   N: ({ position: { x, y } }, count) => ({ position: { x, y: y - count } }),
   S: ({ position: { x, y } }, count) => ({ position: { x, y: y + count } }),
@@ -23,6 +26,8 @@ let operations = {
   F: (state, count) => operations[state.direction](state, count),
 };
 
+// in part 2 `position` is the waypoint (relative to the ship), so N/S/W/E
+// stay the same and only turning and moving forward are different
 let operations2 = {
   ...operations,
   L: ({ position }, count) => ({ position: turn2(position, 360 - count) }),

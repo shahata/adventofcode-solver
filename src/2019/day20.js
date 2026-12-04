@@ -7,6 +7,10 @@ function getNeighbors(map, { x, y }) {
   ].filter(x => x);
 }
 
+// a step into a gate takes us straight to the open tile next to the other gate
+// with the same label. with recursion, inner gates also take us one level
+// deeper and outer gates take us one level back. in the outermost level (0)
+// the outer gates are walls, except for ZZ which is the end
 function calcNeighbors(map, next, visited, recursive) {
   let result = getNeighbors(map, next.point)
     .map(p => {
@@ -37,10 +41,13 @@ function calcNeighbors(map, next, visited, recursive) {
   return result;
 }
 
+// a label is two letters, read left to right or top to bottom. the letter
+// that is next to an open tile is the gate of the portal: it knows the open
+// tile next to it (out), all the gates with the same label (gates) and whether
+// it is on the outer edge of the donut (outer)
 function parse(input) {
   let portals = {};
-  let counter = 0;
-  let current = { end: undefined };
+  let start = { end: undefined };
   let map = input
     .split("\n")
     .map((line, y) => line.split("").map((p, x) => ({ x, y, c: p })));
@@ -49,44 +56,41 @@ function parse(input) {
       if (p.c.match(/[A-Z]/)) {
         let portal = getNeighbors(map, p).find(p => p.c.match(/[A-Z]/));
         let gate = [p, portal].sort((a, b) => a.x - b.x + a.y - b.y);
-        let s = gate.map(p => p.c).join("");
+        let name = gate.map(p => p.c).join("");
         let real = gate.find(p => getNeighbors(map, p).find(x => x.c === "."));
-        portals[s] = portals[s] || { id: `${++counter}`, gates: [] };
-        if (!portals[s].gates.includes(real)) {
-          portals[s].gates.push(real);
+        portals[name] = portals[name] || [];
+        if (!portals[name].includes(real)) {
+          portals[name].push(real);
         }
-        real.gates = portals[s].gates;
-        real.name = s;
+        real.gates = portals[name];
         real.out = getNeighbors(map, real).find(x => x.c === ".");
         real.outer =
           real.x < 4 ||
           real.y < 4 ||
           line.length - real.x < 4 ||
           map.length - real.y < 4;
-        if (s === "AA") {
-          real.start = true;
-          current = real.out;
+        if (name === "AA") {
+          start = real.out;
         }
-        if (s === "ZZ") {
+        if (name === "ZZ") {
           real.end = true;
         }
       }
     }),
   );
-  return { map, current };
+  return { map, start };
 }
 
 function bfs(input, recursive) {
-  let { map, current } = parse(input);
+  let { map, start } = parse(input);
   let visited = new Set();
-  let queue = [{ point: current, distance: 0, level: 0 }];
-  while (queue.length > 0) {
-    let next = queue.shift();
+  let queue = [{ point: start, distance: 0, level: 0 }];
+  for (let next of queue) {
     if (next.point && next.point.end) {
+      // the end is the gate of ZZ, one step after the open tile next to it
       return next.distance - 1;
     }
-    visited.add(next);
-    queue = queue.concat(calcNeighbors(map, next, visited, recursive));
+    queue.push(...calcNeighbors(map, next, visited, recursive));
   }
 }
 

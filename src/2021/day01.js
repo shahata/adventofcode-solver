@@ -1,13 +1,15 @@
+function parse(input) {
+  return input.split("\n").map(Number);
+}
+
 export function part1(input) {
-  return input
-    .split("\n")
-    .map(Number)
-    .filter((x, i, a) => i > 0 && x > a[i - 1]).length;
+  let depths = parse(input);
+  return depths.filter((x, i) => i > 0 && x > depths[i - 1]).length;
 }
 
 export function part2(input) {
-  return input
-    .split("\n")
-    .map(Number)
-    .filter((x, i, a) => i > 2 && x > a[i - 3]).length;
+  let depths = parse(input);
+  // two consecutive windows of three share two measurements, so comparing
+  // their sums is the same as comparing the measurements they don't share
+  return depths.filter((x, i) => i > 2 && x > depths[i - 3]).length;
 }

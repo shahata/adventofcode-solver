@@ -1,3 +1,5 @@
+// caves are numbered so that the small caves visited on a path can be kept
+// in a bitmask (inputs have far fewer than the 31 caves this supports)
 function parse(input) {
   let ids = new Map();
   let id = name => {
@@ -21,20 +23,22 @@ function parse(input) {
 
 export function part1(input, twice = false) {
   let { neighbors, small, start, end } = parse(input);
+  // the number of ways to reach the end depends only on the current cave,
+  // the small caves visited so far and whether a second visit is still
+  // allowed, so paths that reach the same state are counted only once
   let memo = new Map();
-  // visited is a bitmask of the small caves on the current path
-  function count(point, visited, twice) {
-    if (point === end) return 1;
-    let key = (visited * neighbors.length + point) * 2 + (twice ? 1 : 0);
+  function count(cave, visited, twice) {
+    if (cave === end) return 1;
+    let key = (visited * neighbors.length + cave) * 2 + (twice ? 1 : 0);
     let paths = memo.get(key);
     if (paths !== undefined) return paths;
     paths = 0;
-    for (let next of neighbors[point]) {
+    for (let next of neighbors[cave]) {
+      let seen = (visited & (1 << next)) !== 0;
       if (next === start) continue;
       if (!small[next]) paths += count(next, visited, twice);
-      else if (!(visited & (1 << next))) {
-        paths += count(next, visited | (1 << next), twice);
-      } else if (twice) paths += count(next, visited, false);
+      else if (!seen) paths += count(next, visited | (1 << next), twice);
+      else if (twice) paths += count(next, visited, false);
     }
     memo.set(key, paths);
     return paths;

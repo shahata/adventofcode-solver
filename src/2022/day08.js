@@ -1,3 +1,11 @@
+function parse(input) {
+  return input
+    .split("\n")
+    .map(line => line.split("").map(x => ({ height: +x, visible: false })));
+}
+
+// a tree is visible from where we look if it is taller than all trees before
+// it, returns the tallest height seen so far
 function calcVisibility(tree, max) {
   if (tree.height > max) {
     tree.visible = true;
@@ -7,9 +15,8 @@ function calcVisibility(tree, max) {
 }
 
 export function part1(input) {
-  let map = input
-    .split("\n")
-    .map(line => line.split("").map(x => ({ height: +x })));
+  let map = parse(input);
+  // look along every row from the left and from the right
   for (let i = 0; i < map.length; i++) {
     for (let j = 0, max = -1; j < map[i].length; j++) {
       max = calcVisibility(map[i][j], max);
@@ -18,6 +25,7 @@ export function part1(input) {
       max = calcVisibility(map[i][j], max);
     }
   }
+  // look along every column from the top and from the bottom
   for (let j = 0; j < map[0].length; j++) {
     for (let i = 0, max = -1; i < map.length; i++) {
       max = calcVisibility(map[i][j], max);
@@ -33,38 +41,34 @@ export function part1(input) {
   return count;
 }
 
-function calcScore(lines, i, j) {
-  let score1 = 0;
-  for (let xi = i + 1; xi < lines.length; xi++) {
-    score1++;
-    if (lines[xi][j].height >= lines[i][j].height) break;
+// number of trees seen from tree i,j when looking in direction di,dj
+function viewingDistance(map, i, j, di, dj) {
+  let distance = 0;
+  let height = map[i][j].height;
+  while (map[i + di]?.[j + dj]) {
+    i += di;
+    j += dj;
+    distance++;
+    if (map[i][j].height >= height) break;
   }
-  let score2 = 0;
-  for (let xi = i - 1; xi >= 0; xi--) {
-    score2++;
-    if (lines[xi][j].height >= lines[i][j].height) break;
-  }
-  let score3 = 0;
-  for (let xj = j + 1; xj < lines[0].length; xj++) {
-    score3++;
-    if (lines[i][xj].height >= lines[i][j].height) break;
-  }
-  let score4 = 0;
-  for (let xj = j - 1; xj >= 0; xj--) {
-    score4++;
-    if (lines[i][xj].height >= lines[i][j].height) break;
-  }
-  return score1 * score2 * score3 * score4;
+  return distance;
+}
+
+function calcScore(map, i, j) {
+  return (
+    viewingDistance(map, i, j, 1, 0) *
+    viewingDistance(map, i, j, -1, 0) *
+    viewingDistance(map, i, j, 0, 1) *
+    viewingDistance(map, i, j, 0, -1)
+  );
 }
 
 export function part2(input) {
-  let lines = input
-    .split("\n")
-    .map(line => line.split("").map(x => ({ height: +x })));
+  let map = parse(input);
   let max = 0;
-  for (let i = 0; i < lines.length; i++) {
-    for (let j = lines[i].length - 1; j >= 0; j--) {
-      let score = calcScore(lines, i, j);
+  for (let i = 0; i < map.length; i++) {
+    for (let j = 0; j < map[i].length; j++) {
+      let score = calcScore(map, i, j);
       if (score > max) max = score;
     }
   }

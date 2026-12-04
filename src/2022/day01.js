@@ -1,14 +1,13 @@
+function sum(numbers) {
+  return numbers.reduce((a, b) => a + b, 0);
+}
+
 export function part1(input, top = 1) {
   let elves = input
     .split("\n\n")
-    .map(x =>
-      x
-        .split("\n")
-        .map(x => +x)
-        .reduce((a, b) => a + b),
-    )
+    .map(elf => sum(elf.split("\n").map(x => +x)))
     .sort((a, b) => b - a);
-  return elves.slice(0, top).reduce((a, b) => a + b);
+  return sum(elves.slice(0, top));
 }
 
 export function part2(input) {

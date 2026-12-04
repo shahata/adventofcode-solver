@@ -9,7 +9,10 @@ function getNeighbors(point, [U, D, L, R]) {
   ].filter(p => p && p.x >= 0 && p.y >= 0 && p.x <= 3 && p.y <= 3);
 }
 
-function solve(input, shortest = true) {
+// Breadth first search, so paths reach the vault ordered by their length.
+// The doors depend on the whole path, so there is nothing to mark as visited
+// and the search ends when all paths either reached the vault or got stuck.
+function solve(passcode, shortest = true) {
   let queue = [{ x: 0, y: 0, path: "" }],
     max = -1;
   while (queue.length > 0) {
@@ -21,7 +24,7 @@ function solve(input, shortest = true) {
         max = Math.max(max, next.path.length);
       }
     } else {
-      let doors = md5(input + next.path)
+      let doors = md5(passcode + next.path)
         .slice(0, 4)
         .split("")
         .map(x => "bcdef".includes(x));

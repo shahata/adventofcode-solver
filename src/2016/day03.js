@@ -1,23 +1,17 @@
-function validTriangle(sides) {
-  return (
-    sides[0] + sides[1] > sides[2] &&
-    sides[0] + sides[2] > sides[1] &&
-    sides[1] + sides[2] > sides[0]
-  );
-}
-
-function rotate(sides, index, lines) {
-  return [
-    lines[index + -1 * (index % 3)][index % 3],
-    lines[index + 1 + -1 * (index % 3)][index % 3],
-    lines[index + 2 + -1 * (index % 3)][index % 3],
-  ];
+function validTriangle([a, b, c]) {
+  return a + b > c && a + c > b && b + c > a;
 }
 
 function parse(input) {
-  return input.split("\n").map(x => {
-    return x.replace(/^\s*/, "").split(/\s+/).map(Number);
-  });
+  return input.split("\n").map(x => x.trim().split(/\s+/).map(Number));
+}
+
+// in part 2 the triangle at index is read down a column: the column is its
+// position in its group of three rows, which gives a different one for each row
+function rotate(sides, index, lines) {
+  let column = index % 3;
+  let row = index - column;
+  return [lines[row][column], lines[row + 1][column], lines[row + 2][column]];
 }
 
 export function part1(input) {

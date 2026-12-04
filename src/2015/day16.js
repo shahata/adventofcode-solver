@@ -1,5 +1,5 @@
+// the MFCSAM reading of the gift, given in the puzzle text
 const expect1 = {
-  id: () => true,
   children: 3,
   cats: 7,
   samoyeds: 2,
@@ -12,6 +12,7 @@ const expect1 = {
   perfumes: 1,
 };
 
+// in part 2 some readings are a lower/upper bound rather than exact
 const expect2 = {
   ...expect1,
   cats: x => x > expect1.cats,
@@ -27,11 +28,12 @@ function parseMap(s, p1, p2) {
     .reduce((obj, pair) => ({ ...obj, [pair[0]]: +pair[1] }), {});
 }
 
-function matches(x, expect) {
-  return Object.keys(x).every(key => {
+// only the things we remember about a Sue are compared, the rest is unknown
+function matches(things, expect) {
+  return Object.keys(things).every(key => {
     return typeof expect[key] === "function"
-      ? expect[key](x[key])
-      : expect[key] === x[key];
+      ? expect[key](things[key])
+      : expect[key] === things[key];
   });
 }
 
@@ -39,19 +41,13 @@ function parse(input) {
   return input
     .split("\n")
     .map(x => x.match(/^Sue ([^:]*): (.*)/))
-    .map(([, id, s]) => ({ id: +id, ...parseMap(s, ", ", ": ") }));
+    .map(([, id, s]) => ({ id: +id, things: parseMap(s, ", ", ": ") }));
 }
 
 export function part1(input) {
-  return parse(input)
-    .filter(x => matches(x, expect1))
-    .map(x => x.id)
-    .shift();
+  return parse(input).find(x => matches(x.things, expect1)).id;
 }
 
 export function part2(input) {
-  return parse(input)
-    .filter(x => matches(x, expect2))
-    .map(x => x.id)
-    .shift();
+  return parse(input).find(x => matches(x.things, expect2)).id;
 }

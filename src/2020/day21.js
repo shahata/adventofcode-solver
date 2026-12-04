@@ -23,6 +23,8 @@ function parse(input) {
   allIngredientsArr.forEach(
     ingredient => (ingredient.mightContain = new Set(allAllergens)),
   );
+  // each allergen is in exactly one ingredient, so an ingredient that is
+  // missing from a food that lists an allergen can't be the one containing it
   foods.forEach(food => {
     allIngredientsArr.forEach(ingredient => {
       if (!food.ingredients.includes(ingredient.name)) {
@@ -34,25 +36,27 @@ function parse(input) {
 }
 
 export function part1(input) {
-  let allIngredients = parse(input).filter(x => x.mightContain.size === 0);
-  return allIngredients.reduce((sum, { count }) => sum + count, 0);
+  let safe = parse(input).filter(x => x.mightContain.size === 0);
+  return safe.reduce((sum, { count }) => sum + count, 0);
 }
 
 export function part2(input) {
-  let allIngredients = parse(input).filter(x => x.mightContain.size !== 0);
+  let dangerous = parse(input).filter(x => x.mightContain.size !== 0);
+  // an ingredient with a single option must contain that allergen, which
+  // rules the allergen out for all others, leaving more with a single option
   let done;
-  while (done !== allIngredients.length) {
+  while (done !== dangerous.length) {
     done = 0;
-    allIngredients.forEach(ingredient => {
+    dangerous.forEach(ingredient => {
       if (ingredient.contains) {
         done++;
       } else if (ingredient.mightContain.size === 1) {
         ingredient.contains = [...ingredient.mightContain.values()].pop();
-        allIngredients.forEach(x => x.mightContain.delete(ingredient.contains));
+        dangerous.forEach(x => x.mightContain.delete(ingredient.contains));
       }
     });
   }
-  return allIngredients
+  return dangerous
     .sort((a, b) => a.contains.localeCompare(b.contains))
     .map(x => x.name)
     .join(",");

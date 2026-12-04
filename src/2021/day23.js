@@ -6,6 +6,11 @@ const doors = [2, 4, 6, 8];
 const HALL = 11;
 
 // state is the 11 hallway spots followed by the rooms (top to bottom)
+//
+// Returns the states we can get to in one move and the energy each one takes.
+// The rules only allow moving from a room to the hallway or from the hallway
+// into the destination room (going straight from room to room costs the same
+// as stopping in the hallway on the way, so we do not need that as a move).
 function neighbors(state, depth) {
   let result = [];
   let room = (r, i) => state[HALL + r * depth + i];
@@ -21,25 +26,29 @@ function neighbors(state, depth) {
     }
     return true;
   };
+  // from the hallway into the destination room
   for (let h = 0; h < HALL; h++) {
-    //we want to bring it into the room
     if (state[h] === ".") continue;
     let r = types.indexOf(state[h]);
-    if (!isClear(h, doors[r])) continue; //the path to the room is blocked
+    if (!isClear(h, doors[r])) continue; // the path to the room is blocked
+    // search for the lowest free space in the room
     let free = -1;
-    while (free + 1 < depth && room(r, free + 1) === ".") free++; //search for the lowest free space in the room
+    while (free + 1 < depth && room(r, free + 1) === ".") free++;
     let rest = state.slice(HALL + r * depth + free + 1, HALL + (r + 1) * depth);
-    if (free === -1 || rest.replaceAll(types[r], "") !== "") continue; //there's a wrong letter in the room
+    // the room is full or there's a wrong letter in the room
+    if (free === -1 || rest.replaceAll(types[r], "") !== "") continue;
     move(h, HALL + r * depth + free, Math.abs(h - doors[r]) + free + 1);
   }
+  // the top one of each room out to the hallway
   for (let r = 0; r < 4; r++) {
-    //we want to bring it out of the room
     let top = 0;
     while (top < depth && room(r, top) === ".") top++;
     let rest = state.slice(HALL + r * depth + top, HALL + (r + 1) * depth);
-    if (rest.replaceAll(types[r], "") === "") continue; //everyone here is already in the right room
+    // everyone here is already in the right room
+    if (rest.replaceAll(types[r], "") === "") continue;
     for (let h = 0; h < HALL; h++) {
-      if (doors.includes(h) || state[h] !== ".") continue; //don't stand in the doorway don't block up the hall
+      // never stop right outside a room or on a taken spot
+      if (doors.includes(h) || state[h] !== ".") continue;
       if (!isClear(doors[r], h)) continue;
       move(HALL + r * depth + top, h, Math.abs(h - doors[r]) + top + 1);
     }
@@ -47,6 +56,7 @@ function neighbors(state, depth) {
   return result;
 }
 
+// Dijkstra: always continue from the state that took the least energy so far
 function solve(start, end, depth) {
   let visited = new Map([[start, 0]]);
   let queue = new PriorityQueue(
@@ -56,6 +66,7 @@ function solve(start, end, depth) {
   while (queue.size() > 0) {
     let n = queue.dequeue();
     if (n.state === end) return n.energy;
+    // a cheaper way to this state was found after this entry was queued
     if (n.energy > visited.get(n.state)) continue;
     for (let neighbor of neighbors(n.state, depth)) {
       let energy = n.energy + neighbor.energy;

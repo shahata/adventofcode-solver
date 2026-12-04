@@ -1,3 +1,10 @@
+// part 2: the rock (r) has to be where hailstone 0 is at some time t0, which
+// gives an equation with no t0 but with products of unknowns
+// (pyr vxr - pxr vyr). those are the same for every hailstone, so subtracting
+// the equation of hailstone N leaves a linear one. 6 unknowns need 6 such
+// equations: hailstones 1, 2 and 3 against hailstone 0, on the x/y and the
+// x/z axes
+//
 // 1) px0 + vx0 t0 = pxr + vxr t0
 // 2) py0 + vy0 t0 = pyr + vyr t0
 // 1) t0 = (pxr - px0) / (vx0 - vxr)
@@ -31,6 +38,8 @@ function det(m) {
   return r.reduce((a, b, i) => (i % 2 ? a - b : a + b), 0n);
 }
 
+// cramer's rule: the solution of A x = B is x[i] = det(Ai) / det(A), where
+// Ai is A with column i replaced by B
 function cramer(A, B) {
   let detA = det(A);
   return A.map((_, i) => det(A.map((r, j) => r.toSpliced(i, 1, B[j]))) / detA);
@@ -52,7 +61,7 @@ export function part1(input, min = 2e14, max = 4e14) {
         [vy1, -vy2],
       ];
       let B = [px2 - px1, py2 - py1];
-      if (det(A) === 0n) continue;
+      if (det(A) === 0n) continue; // parallel paths
       let [t1, t2] = cramer(A, B);
       let x = px1 + vx1 * t1;
       let y = py1 + vy1 * t1;

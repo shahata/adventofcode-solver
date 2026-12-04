@@ -6,26 +6,29 @@ function findRepeatingCharacters(str, num) {
   );
 }
 
-function generateKeys(input, hashFn) {
+// Every hash is calculated only once: when hash number i is calculated we
+// decide whether hash number i - 1000 is a key, since by then we know all the
+// indexes in which each character appeared five times in a row
+function generateKeys(salt, hashFn) {
   let keys = [],
     window = [],
-    characters = {};
+    quintuplets = {};
   for (let i = 0; keys.length < 64; i++) {
-    let str = hashFn(`${input}${i}`);
-    findRepeatingCharacters(str, 5).forEach(
-      x => (characters[x] = (characters[x] || []).concat([i])),
+    let hash = hashFn(`${salt}${i}`);
+    findRepeatingCharacters(hash, 5).forEach(
+      x => (quintuplets[x] = (quintuplets[x] || []).concat([i])),
     );
     if (i >= 1000) {
-      let digit = findRepeatingCharacters(window.shift(), 3).shift();
+      let triplet = findRepeatingCharacters(window.shift(), 3).shift();
       let index =
-        digit !== undefined &&
-        characters[digit] &&
-        characters[digit].find(x => x > i - 1000);
+        triplet !== undefined &&
+        quintuplets[triplet] &&
+        quintuplets[triplet].find(x => x > i - 1000);
       if (index) {
         keys.push(i - 1000);
       }
     }
-    window.push(str);
+    window.push(hash);
   }
   return keys;
 }

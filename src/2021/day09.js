@@ -6,6 +6,8 @@ let neighbors = (map, point) =>
     map[point.i + 0] && map[point.i + 0][point.j + 1],
   ].filter(x => x !== undefined);
 
+// a basin spreads from its low point in all directions until it reaches
+// height 9, returns the number of locations that were added to the basin
 function markBasin(map, point) {
   if (point.basin || point.val === 9) {
     return 0;

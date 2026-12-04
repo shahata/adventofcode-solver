@@ -6,11 +6,14 @@ export function day(input) {
     memory[banks.join("-")] = rounds;
     rounds++;
 
+    // the first of the banks with the most blocks
     let iterator = banks.reduce(
       (biggest, x, i, arr) => (x > arr[biggest] ? i : biggest),
       0,
     );
     let blocks = banks.splice(iterator, 1, 0).pop();
+    // handing out the blocks one by one gives every bank blocks / length of
+    // them, and one more to the first blocks % length banks after the biggest
     for (let i = 0; i < banks.length; i++) {
       banks[i] += Math.floor(blocks / banks.length);
       if (

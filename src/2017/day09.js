@@ -22,6 +22,7 @@ function parse({ score, level, removed, mode }, next) {
         return { level, score, removed: removed + 1, mode };
     }
   } else {
+    // the character after ! is canceled, go back to the previous mode
     return { level, score, removed, mode: mode.replace("ignore-", "") };
   }
 }

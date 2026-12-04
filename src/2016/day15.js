@@ -8,12 +8,16 @@ function parse(input) {
   });
 }
 
+// The capsule reaches disc #n at time + n, and passes if the disc is then at
+// position 0. We start with the first time that works for the first disc and
+// then try only the times that work for it, until one works for all discs.
 function solve(discs) {
-  let biggest = discs.slice(0).sort().shift();
-  let time = biggest.positions - biggest.initial - biggest.index;
-  let fit = disc => (time + disc.initial + disc.index) % disc.positions !== 0;
-  while (discs.some(fit)) {
-    time += biggest.positions;
+  let first = discs[0];
+  let time = first.positions - first.initial - first.index;
+  let bounces = disc =>
+    (time + disc.initial + disc.index) % disc.positions !== 0;
+  while (discs.some(bounces)) {
+    time += first.positions;
   }
   return time;
 }

@@ -3,6 +3,7 @@ function parse(input) {
   let lines = input.split("\n");
   let states = {};
   for (let line of lines) {
+    // the first word tells what the line is, its last word is the parameter
     let [word] = line.match(/\w+/) || [];
     let [, param] = line.match(/([^\s]*).$/) || [];
     if (word === "Begin") {

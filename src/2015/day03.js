@@ -13,28 +13,22 @@ function parse(input) {
   return input.split("").map(x => steps[x]);
 }
 
+// the santas take turns following the moves, all starting from the same house
+function countHouses(input, santas) {
+  let visited = new Set().add("0-0");
+  let pos = new Array(santas).fill({ x: 0, y: 0 });
+  parse(input).forEach((next, index) => {
+    let turn = index % santas;
+    pos[turn] = next(pos[turn]);
+    visited.add(`${pos[turn].x}-${pos[turn].y}`);
+  });
+  return visited.size;
+}
+
 export function part1(input) {
-  return parse(input).reduce(
-    (state, next) => {
-      let pos = (state.pos = next(state.pos));
-      state.visited.add(`${pos.x}-${pos.y}`);
-      return state;
-    },
-    { visited: new Set().add("0-0"), pos: { x: 0, y: 0 } },
-  ).visited.size;
+  return countHouses(input, 1);
 }
 
 export function part2(input) {
-  return parse(input).reduce(
-    (state, next, index) => {
-      let turn = index % 2 === 0 ? "santa" : "robot";
-      let pos = (state.pos[turn] = next(state.pos[turn]));
-      state.visited.add(`${pos.x}-${pos.y}`);
-      return state;
-    },
-    {
-      visited: new Set().add("0-0"),
-      pos: { santa: { x: 0, y: 0 }, robot: { x: 0, y: 0 } },
-    },
-  ).visited.size;
+  return countHouses(input, 2);
 }

@@ -1,16 +1,17 @@
+const isTree = (map, row, col) => map[row]?.[col] === "#";
+
 export function part1(input) {
   let count = 0;
-  input = input.split("\n");
-  for (let i = 0; i < input.length - 1; i++) {
-    for (let j = 0; j < input[i].length - 1; j++) {
-      if (input[i][j] !== "#") continue;
-      for (let j1 = j + 1; j1 < input[i].length; j1++) {
-        if (input[i][j1] !== "#") continue;
-        let xdistance = j1 - j;
-        if (
-          input[i + xdistance]?.[j] === "#" &&
-          input[i + xdistance]?.[j1] === "#"
-        ) {
+  let map = input.split("\n");
+  // take every pair of trees on the same row as the top side of a square
+  // and look for the two bottom corners
+  for (let row = 0; row < map.length - 1; row++) {
+    for (let left = 0; left < map[row].length - 1; left++) {
+      if (!isTree(map, row, left)) continue;
+      for (let right = left + 1; right < map[row].length; right++) {
+        if (!isTree(map, row, right)) continue;
+        let size = right - left;
+        if (isTree(map, row + size, left) && isTree(map, row + size, right)) {
           count++;
         }
       }
@@ -21,18 +22,22 @@ export function part1(input) {
 
 export function part2(input) {
   let count = 0;
-  input = input.split("\n");
-  for (let i = 0; i < input.length - 1; i++) {
-    for (let j = 0; j < input[i].length - 1; j++) {
-      if (input[i][j] !== "#") continue;
-      for (let i1 = i; i1 < input.length; i1++) {
-        for (let j1 = j + 1; j1 < input[i1].length; j1++) {
-          if (input[i1][j1] !== "#") continue;
-          let ydistance = i1 - i;
-          let xdistance = j1 - j;
+  let map = input.split("\n");
+  // Take every pair of trees as one side of a square and turn that side by
+  // 90 degrees to find the two other corners. Requiring the second tree to
+  // be to the right and not above the first picks exactly one of the four
+  // sides, so each square is counted once.
+  for (let row1 = 0; row1 < map.length - 1; row1++) {
+    for (let col1 = 0; col1 < map[row1].length - 1; col1++) {
+      if (!isTree(map, row1, col1)) continue;
+      for (let row2 = row1; row2 < map.length; row2++) {
+        for (let col2 = col1 + 1; col2 < map[row2].length; col2++) {
+          if (!isTree(map, row2, col2)) continue;
+          let down = row2 - row1;
+          let right = col2 - col1;
           if (
-            input[i + xdistance]?.[j - ydistance] === "#" &&
-            input[i1 + xdistance]?.[j1 - ydistance] === "#"
+            isTree(map, row1 + right, col1 - down) &&
+            isTree(map, row2 + right, col2 - down)
           ) {
             count++;
           }

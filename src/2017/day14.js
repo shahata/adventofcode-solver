@@ -1,8 +1,10 @@
-import { part2 as knot } from "./day10.js";
+import { part2 as knotHash } from "./day10.js";
 
+// a row is the knot hash of "<key>-<row number>", where every hex digit
+// describes 4 squares (bit 1 = used)
 function parse(input) {
   return new Array(128).fill().map((x, y) => {
-    return knot(`${input}-${y}`)
+    return knotHash(`${input}-${y}`)
       .split("")
       .map(x => {
         return parseInt(x, 16).toString(2).padStart(4, "0");
@@ -35,13 +37,14 @@ function getNeighbors(disk, { x, y }) {
     .filter(x => x);
 }
 
-function count(disk, point, visited = new Set()) {
+// marks the whole region of the given used square as visited
+function visitRegion(disk, point, visited = new Set()) {
   visited.add(toKey(point));
   getNeighbors(disk, point)
     .filter(x => {
       return !visited.has(toKey(x)) && x.value === "#";
     })
-    .forEach(x => count(disk, x, visited));
+    .forEach(x => visitRegion(disk, x, visited));
   return visited;
 }
 
@@ -52,7 +55,7 @@ function countRegions(disk) {
     row.forEach(point => {
       if (!visited.has(toKey(point)) && point.value === "#") {
         regions++;
-        count(disk, point, visited);
+        visitRegion(disk, point, visited);
       }
     });
   });

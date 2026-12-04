@@ -1,19 +1,25 @@
+// modular exponentiation by squaring
 function pow(base, power, mod) {
-  let result = BigInt(1);
-  while (power > 0) {
-    if (power % BigInt(2) === BigInt(1)) {
+  let result = 1n;
+  while (power > 0n) {
+    if (power % 2n === 1n) {
       result = (result * base) % mod;
     }
-    power = (power - (power % BigInt(2))) / BigInt(2);
+    power = power / 2n;
     base = (base * base) % mod;
   }
   return result;
 }
 
+// the number that undoes a multiplication by a (mod m). m must be prime, which
+// is true for both deck sizes in the puzzle (fermat's little theorem)
 function modInverse(a, m) {
-  return pow(a, m - BigInt(2), m);
+  return pow(a, m - 2n, m);
 }
 
+// instead of shuffling a whole deck, each technique only calculates where the
+// card in a single position (offset) moves to. with undo it calculates the
+// opposite: where the card that is now in that position came from
 function reverse({ length, offset }) {
   return { length, offset: length - offset - 1 };
 }
@@ -35,9 +41,9 @@ function increment({ length, offset }, count, undo) {
   }
 }
 
-export function part1(input, length = 10007, offset = 2019, undo = undefined) {
-  let shuffles = input.split("\n").map(l => {
-    let match = l.match(/(increment|cut) (-?\d+)/);
+function parse(input) {
+  return input.split("\n").map(line => {
+    let match = line.match(/(increment|cut) (-?\d+)/);
     if (match) {
       return {
         method: match[1] === "increment" ? increment : cut,
@@ -47,7 +53,10 @@ export function part1(input, length = 10007, offset = 2019, undo = undefined) {
       return { method: reverse };
     }
   });
+}
 
+export function part1(input, length = 10007, offset = 2019, undo = undefined) {
+  let shuffles = parse(input);
   let cards = { length, offset };
   if (undo) shuffles.reverse();
   shuffles.forEach(({ method, count }) => {
@@ -56,6 +65,10 @@ export function part1(input, length = 10007, offset = 2019, undo = undefined) {
   return cards.offset;
 }
 
+// we need the card that ends up in a position, so we un-shuffle that position
+// n times. a single un-shuffle is a chain of additions and multiplications
+// (mod m), so all together it is a linear function: a * x + b. we find a and b
+// from two un-shuffles, and then calculate n applications of it directly
 export function part2(input, length, times, offset = 2020) {
   let m = BigInt(length || 119315717514047);
   let n = BigInt(times || 101741582076661);
@@ -88,6 +101,6 @@ export function part2(input, length, times, offset = 2020) {
   //a^n * x + ((a^n - 1) / (a - 1)) * b
   //a^n * x + ((a^n - 1) * modInverse(a - 1)) * b
   let an = pow(a, n, m);
-  let result = an * x + (an - BigInt(1)) * modInverse(a - BigInt(1), m) * b;
+  let result = an * x + (an - 1n) * modInverse(a - 1n, m) * b;
   return Number((m + (result % m)) % m);
 }

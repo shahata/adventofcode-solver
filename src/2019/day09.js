@@ -1,46 +1,56 @@
-function at(ops, ip, user, offset) {
-  let mode = Math.floor(ops[ip] / 10 ** (offset + 1)) % 10;
+// the address of the parameter at the given offset from the instruction:
+// in position mode (0) the parameter holds the address,
+// in immediate mode (1) the parameter itself is the value,
+// in relative mode (2) the parameter holds an offset from the relative base
+function at(memory, ip, user, offset) {
+  let mode = Math.floor(memory[ip] / 10 ** (offset + 1)) % 10;
   if (mode === 0) {
-    return ops[ip + offset];
+    return memory[ip + offset];
   } else if (mode === 1) {
     return ip + offset;
   } else if (mode === 2) {
-    return user.base + ops[ip + offset];
+    return user.base + memory[ip + offset];
   }
 }
 
-function get(ops, ip, user, offset) {
-  return ops[at(ops, ip, user, offset)] || 0;
+// memory beyond the end of the program is available and starts as 0
+function get(memory, ip, user, offset) {
+  return memory[at(memory, ip, user, offset)] || 0;
 }
 
-export function execute(ops, ip, user) {
-  switch (ops[ip] % 100) {
+// executes the instruction at ip and returns the address of the next one,
+// user.input() supplies input values, user.output(value) receives the
+// output values and user.base holds the relative base (it should start at 0)
+export function execute(memory, ip, user) {
+  switch (memory[ip] % 100) {
     case 1:
-      ops[at(ops, ip, user, 3)] = get(ops, ip, user, 1) + get(ops, ip, user, 2);
+      memory[at(memory, ip, user, 3)] =
+        get(memory, ip, user, 1) + get(memory, ip, user, 2);
       return ip + 4;
     case 2:
-      ops[at(ops, ip, user, 3)] = get(ops, ip, user, 1) * get(ops, ip, user, 2);
+      memory[at(memory, ip, user, 3)] =
+        get(memory, ip, user, 1) * get(memory, ip, user, 2);
       return ip + 4;
     case 3:
-      ops[at(ops, ip, user, 1)] = user.input();
+      memory[at(memory, ip, user, 1)] = user.input();
       return ip + 2;
     case 4:
-      user.output(get(ops, ip, user, 1));
+      user.output(get(memory, ip, user, 1));
       return ip + 2;
     case 5:
-      return get(ops, ip, user, 1) !== 0 ? get(ops, ip, user, 2) : ip + 3;
+      return get(memory, ip, user, 1) !== 0 ? get(memory, ip, user, 2) : ip + 3;
     case 6:
-      return get(ops, ip, user, 1) === 0 ? get(ops, ip, user, 2) : ip + 3;
+      return get(memory, ip, user, 1) === 0 ? get(memory, ip, user, 2) : ip + 3;
     case 7:
-      ops[at(ops, ip, user, 3)] =
-        get(ops, ip, user, 1) < get(ops, ip, user, 2) ? 1 : 0;
+      memory[at(memory, ip, user, 3)] =
+        get(memory, ip, user, 1) < get(memory, ip, user, 2) ? 1 : 0;
       return ip + 4;
     case 8:
-      ops[at(ops, ip, user, 3)] =
-        get(ops, ip, user, 1) === get(ops, ip, user, 2) ? 1 : 0;
+      memory[at(memory, ip, user, 3)] =
+        get(memory, ip, user, 1) === get(memory, ip, user, 2) ? 1 : 0;
       return ip + 4;
     case 9:
-      user.base += get(ops, ip, user, 1);
+      user.base += get(memory, ip, user, 1);
       return ip + 2;
   }
 }
@@ -48,11 +58,11 @@ export function execute(ops, ip, user) {
 export function part1(input, inputValue = 1) {
   let output;
   let user = { input: () => inputValue, output: x => (output = x), base: 0 };
-  let ops = input.split(",").map(Number);
+  let memory = input.split(",").map(Number);
   let ip = 0;
 
-  while (ops[ip] % 100 !== 99) {
-    ip = execute(ops, ip, user);
+  while (memory[ip] % 100 !== 99) {
+    ip = execute(memory, ip, user);
   }
   return output;
 }

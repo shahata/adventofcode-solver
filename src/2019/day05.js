@@ -1,46 +1,52 @@
-function get(ops, ip, offset) {
-  let mode = Math.floor(ops[ip] / 10 ** (offset + 1)) % 10;
-  return mode === 0 ? ops[ops[ip + offset]] : ops[ip + offset];
+// the value of the parameter at the given offset from the instruction:
+// in position mode (0) the parameter is the address of the value,
+// in immediate mode (1) the parameter is the value itself
+function get(memory, ip, offset) {
+  let mode = Math.floor(memory[ip] / 10 ** (offset + 1)) % 10;
+  return mode === 0 ? memory[memory[ip + offset]] : memory[ip + offset];
 }
 
-export function execute(ops, ip, user) {
-  switch (ops[ip] % 100) {
+// executes the instruction at ip and returns the address of the next one
+export function execute(memory, ip, user) {
+  switch (memory[ip] % 100) {
     case 1:
-      ops[ops[ip + 3]] = get(ops, ip, 1) + get(ops, ip, 2);
+      memory[memory[ip + 3]] = get(memory, ip, 1) + get(memory, ip, 2);
       return ip + 4;
     case 2:
-      ops[ops[ip + 3]] = get(ops, ip, 1) * get(ops, ip, 2);
+      memory[memory[ip + 3]] = get(memory, ip, 1) * get(memory, ip, 2);
       return ip + 4;
     case 3:
       if (user.input.length === 0) {
         throw new Error("waiting for input");
       }
-      ops[ops[ip + 1]] = user.input.shift();
+      memory[memory[ip + 1]] = user.input.shift();
       return ip + 2;
     case 4:
-      user.output = get(ops, ip, 1);
+      user.output = get(memory, ip, 1);
       return ip + 2;
     case 5:
-      return get(ops, ip, 1) !== 0 ? get(ops, ip, 2) : ip + 3;
+      return get(memory, ip, 1) !== 0 ? get(memory, ip, 2) : ip + 3;
     case 6:
-      return get(ops, ip, 1) === 0 ? get(ops, ip, 2) : ip + 3;
+      return get(memory, ip, 1) === 0 ? get(memory, ip, 2) : ip + 3;
     case 7:
-      ops[ops[ip + 3]] = get(ops, ip, 1) < get(ops, ip, 2) ? 1 : 0;
+      memory[memory[ip + 3]] = get(memory, ip, 1) < get(memory, ip, 2) ? 1 : 0;
       return ip + 4;
     case 8:
-      ops[ops[ip + 3]] = get(ops, ip, 1) === get(ops, ip, 2) ? 1 : 0;
+      memory[memory[ip + 3]] =
+        get(memory, ip, 1) === get(memory, ip, 2) ? 1 : 0;
       return ip + 4;
   }
 }
 
 export function part1(input, inputValue = 1) {
   let user = { input: [inputValue], output: undefined };
-  let ops = input.split(",").map(Number);
+  let memory = input.split(",").map(Number);
   let ip = 0;
 
-  while (ops[ip] % 100 !== 99) {
-    ip = execute(ops, ip, user);
+  while (memory[ip] % 100 !== 99) {
+    ip = execute(memory, ip, user);
   }
+  // the diagnostic code is the last value the program outputs
   return user.output;
 }
 

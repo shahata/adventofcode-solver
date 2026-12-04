@@ -5,6 +5,7 @@ const directions = {
   L: { y: 0, x: -1 },
 };
 
+// a move that leads outside the keypad is ignored
 function move(keypad, position, step) {
   let next = { x: position.x + step.x, y: position.y + step.y };
   return keypad[next.y] && keypad[next.y][next.x] ? next : position;

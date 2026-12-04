@@ -1,14 +1,14 @@
 function transform(yard, x, y) {
   let current = yard[y][x];
   let neighbors = [
-    yard[y - 1] && yard[y - 1][x - 1],
-    yard[y - 1] && yard[y - 1][x + 0],
-    yard[y - 1] && yard[y - 1][x + 1],
-    yard[y + 0] && yard[y + 0][x - 1],
-    yard[y + 0] && yard[y + 0][x + 1],
-    yard[y + 1] && yard[y + 1][x - 1],
-    yard[y + 1] && yard[y + 1][x + 0],
-    yard[y + 1] && yard[y + 1][x + 1],
+    yard[y - 1]?.[x - 1],
+    yard[y - 1]?.[x + 0],
+    yard[y - 1]?.[x + 1],
+    yard[y + 0]?.[x - 1],
+    yard[y + 0]?.[x + 1],
+    yard[y + 1]?.[x - 1],
+    yard[y + 1]?.[x + 0],
+    yard[y + 1]?.[x + 1],
   ];
   let total = cell => neighbors.filter(x => x === cell).length;
   if (current === "." && total("|") >= 3) {
@@ -41,17 +41,14 @@ export function part1(input, minutes = 10) {
     let diff = i - minute;
     yard = result;
     if (diff > 0) {
+      // the yard looked exactly like this `diff` minutes ago, so from now on
+      // it repeats in a cycle and we can skip all the whole cycles that are left
       i += diff * Math.floor((minutes - i - 1) / diff);
     }
   }
-  let total = yard.reduce(
-    (sum, line) => ({
-      trees: sum.trees + line.filter(x => x === "|").length,
-      lumberyards: sum.lumberyards + line.filter(x => x === "#").length,
-    }),
-    { trees: 0, lumberyards: 0 },
-  );
-  return total.trees * total.lumberyards;
+  let count = type =>
+    yard.reduce((sum, line) => sum + line.filter(x => x === type).length, 0);
+  return count("|") * count("#");
 }
 
 export function part2(input) {

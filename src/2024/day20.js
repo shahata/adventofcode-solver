@@ -1,3 +1,5 @@
+// The track is a single path with no branches, so walking it from the start
+// lists its cells in order: path[i] is i picoseconds away from the start
 function findPath(input) {
   let map = input.split("\n").map(line => line.split(""));
   let sy = map.findIndex(line => line.includes("S"));
@@ -26,6 +28,9 @@ function findPath(input) {
   return path;
 }
 
+// A cheat is a shortcut between two cells of the track: walls are ignored,
+// so it takes the manhattan distance between them (up to `cheat` picoseconds)
+// instead of following the track, so we just check all pairs of cells
 function countCheats(input, save, cheat) {
   let distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
   let path = findPath(input);
@@ -33,7 +38,8 @@ function countCheats(input, save, cheat) {
   for (let i = 0; i < path.length - save; i++) {
     for (let j = i + save; j < path.length; j++) {
       let length = distance(path[i], path[j]);
-      if (j - i - length >= save && length <= cheat) count++;
+      let saved = j - i - length;
+      if (length <= cheat && saved >= save) count++;
     }
   }
   return count;

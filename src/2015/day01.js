@@ -7,11 +7,10 @@ export function part1(input) {
 }
 
 export function part2(input) {
-  return parse(input).reduce(
-    (state, x, index) => ({
-      sum: state.sum + x,
-      marker: state.marker || (state.sum + x === -1 ? index + 1 : undefined),
-    }),
-    { sum: 0, marker: undefined },
-  ).marker;
+  let steps = parse(input);
+  let floor = 0;
+  for (let i = 0; i < steps.length; i++) {
+    floor += steps[i];
+    if (floor === -1) return i + 1;
+  }
 }

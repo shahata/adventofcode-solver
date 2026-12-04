@@ -1,3 +1,6 @@
+// the text before the first marker, the marker itself and whatever follows it.
+// in version two the repeated data is decompressed too, on its own, since the
+// markers inside it never reach beyond its end.
 function decodeLength(s, v2) {
   let [, prefix, lengthStr, timesStr, rest] = s.match(
     /^([^(]*)(?:\((\d+)x(\d+)\))?(.*)$/,

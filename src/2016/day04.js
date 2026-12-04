@@ -3,29 +3,24 @@ function parseRoom(s) {
   return { name, sector: +sector, checksum };
 }
 
-function checksum(s) {
-  let occurrences = s
-    .replace(/-/g, "")
-    .split("")
-    .sort()
-    .reduce((obj, c) => {
-      return { ...obj, [c]: (obj[c] || 0) + 1 };
-    }, {});
+// the five most common letters, ties broken alphabetically
+function checksum(name) {
+  let occurrences = {};
+  for (let c of name.replaceAll("-", "")) {
+    occurrences[c] = (occurrences[c] || 0) + 1;
+  }
   return Object.keys(occurrences)
-    .map(x => ({ letter: x, times: occurrences[x] }))
     .sort(
       (a, b) =>
-        b.times - a.times || a.letter.charCodeAt(0) - b.letter.charCodeAt(0),
+        occurrences[b] - occurrences[a] || a.charCodeAt(0) - b.charCodeAt(0),
     )
-    .map(x => x.letter)
-    .join("")
-    .slice(0, 5);
+    .slice(0, 5)
+    .join("");
 }
 
-function shift(c, t) {
-  return String.fromCharCode(
-    ((c.charCodeAt(0) - "a".charCodeAt(0) + t) % 26) + "a".charCodeAt(0),
-  );
+function shift(c, times) {
+  let a = "a".charCodeAt(0);
+  return String.fromCharCode(((c.charCodeAt(0) - a + times) % 26) + a);
 }
 
 function decrypt(name, sector) {
@@ -52,10 +47,11 @@ export function part1(input) {
   return rooms.reduce((sum, room) => sum + room.sector, 0);
 }
 
+// the puzzle doesn't say it, but this is how the room is named in all inputs
 export function part2(input) {
   let rooms = parse(input);
-  let room = rooms
-    .map(room => decrypt(room.name, room.sector))
-    .findIndex(x => x === "northpole object storage");
-  return rooms[room] && rooms[room].sector;
+  let room = rooms.find(
+    room => decrypt(room.name, room.sector) === "northpole object storage",
+  );
+  return room && room.sector;
 }

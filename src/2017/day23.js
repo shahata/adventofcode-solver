@@ -36,6 +36,11 @@ function isPrime(num) {
   return true;
 }
 
+// running the program with a = 1 takes forever, so this relies on what the
+// assembly does (only the number in its first line differs between inputs):
+// it sets b = number * 100 + 100000 and then, for every b up to b + 17000 in
+// steps of 17, checks very inefficiently whether b is a product of two
+// numbers and increases h if it is - so h counts the non-primes
 export function part2(input) {
   let num = +input.split("\n").shift().split(" ").pop() * 100 + 1e5;
   let count = 0;

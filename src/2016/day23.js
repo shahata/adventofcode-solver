@@ -1,3 +1,5 @@
+// Instructions that became invalid after being toggled (like `cpy 1 2`)
+// are skipped
 const ops = {
   cpy: (src, register) => state => {
     if (state[register] !== undefined) {
@@ -49,6 +51,17 @@ function toReducer(str) {
   return cmd;
 }
 
+// Running part 2 as is takes billions of instructions, almost all of them in
+// the block at instructions 4 to 9, which adds `b * d` to `a` one `inc` at a
+// time:
+//   cpy b c
+//   inc a
+//   dec c
+//   jnz c -2
+//   dec d
+//   jnz d -5
+// So when we get to this block we do the multiplication ourselves.
+// (it is checked again each time, as `tgl` might change those instructions)
 function run(commands, state) {
   while (commands.length > state.index) {
     if (

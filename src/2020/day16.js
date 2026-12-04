@@ -1,56 +1,53 @@
 function parse(input) {
-  let [rules, ticket, tickets] = input.split("\n\n");
-  rules = rules
-    .split("\n")
-    .map(x => x.match(/^(.*): (\d+)-(\d+) or (\d+)-(\d+)$/))
-    .map(([, field, a, b, c, d]) => ({ field, a: +a, b: +b, c: +c, d: +d }));
-
-  ticket = ticket.split("\n").pop();
-
-  tickets = tickets
-    .split("\n")
-    .slice(1)
-    .concat([ticket])
-    .map(x => x.split(",").map(Number));
-
-  return { rules, ticket: tickets.at(-1), tickets };
+  let [rules, ticket, nearby] = input.split("\n\n");
+  let parseTicket = line => line.split(",").map(Number);
+  return {
+    rules: rules
+      .split("\n")
+      .map(x => x.match(/^(.*): (\d+)-(\d+) or (\d+)-(\d+)$/))
+      .map(([, field, a, b, c, d]) => ({ field, a: +a, b: +b, c: +c, d: +d })),
+    ticket: parseTicket(ticket.split("\n")[1]),
+    nearby: nearby.split("\n").slice(1).map(parseTicket),
+  };
 }
 
-let valid = (n, x) => (n >= x.a && n <= x.b) || (n >= x.c && n <= x.d);
+let valid = (n, rule) =>
+  (n >= rule.a && n <= rule.b) || (n >= rule.c && n <= rule.d);
 
-function validate(ticket, rules) {
-  return ticket.reduce((error, n) => {
-    return error + (rules.every(x => !valid(n, x)) ? n : 0);
-  }, 0);
-}
+let validForAny = (n, rules) => rules.some(rule => valid(n, rule));
 
 export function part1(input) {
-  let { rules, tickets } = parse(input);
-  return tickets.map(x => validate(x, rules)).reduce((a, b) => a + b);
+  let { rules, nearby } = parse(input);
+  return nearby
+    .flat()
+    .filter(n => !validForAny(n, rules))
+    .reduce((a, b) => a + b, 0);
 }
 
 export function part2(input) {
-  let { rules, ticket, tickets } = parse(input);
-  tickets = tickets.filter(ticket =>
-    ticket.every(n => rules.some(x => valid(n, x))),
-  );
+  let { rules, ticket, nearby } = parse(input);
+  let tickets = nearby
+    .filter(ticket => ticket.every(n => validForAny(n, rules)))
+    .concat([ticket]);
 
+  // a rule usually fits several positions, so keep assigning the rules that
+  // have only one fitting position left until all positions are taken
   let remaining = ticket.map((x, i) => i);
   while (remaining.length > 0) {
     rules
-      .filter(x => x.position === undefined)
-      .forEach(x => {
-        let found = remaining.filter(i => tickets.every(t => valid(t[i], x)));
-        if (found.length === 1) {
-          x.position = found.pop();
-          x.value = ticket[x.position];
-          remaining = remaining.filter(i => i !== x.position);
+      .filter(rule => rule.position === undefined)
+      .forEach(rule => {
+        let fitting = remaining.filter(i =>
+          tickets.every(t => valid(t[i], rule)),
+        );
+        if (fitting.length === 1) {
+          rule.position = fitting[0];
+          remaining = remaining.filter(i => i !== rule.position);
         }
       });
   }
 
   return rules
-    .filter(x => x.field.startsWith("departure"))
-    .sort((a, b) => a.position - b.position)
-    .reduce((mul, x) => mul * x.value, 1);
+    .filter(rule => rule.field.startsWith("departure"))
+    .reduce((mul, rule) => mul * ticket[rule.position], 1);
 }

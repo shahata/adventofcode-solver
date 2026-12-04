@@ -1,3 +1,4 @@
+// directions are numbered like the facing in the puzzle: right, down, left, up
 function calcHeading(direction) {
   if (direction === 0) return { x: 1, y: 0 };
   if (direction === 1) return { x: 0, y: 1 };
@@ -5,6 +6,7 @@ function calcHeading(direction) {
   if (direction === 3) return { x: 0, y: -1 };
 }
 
+// walks backwards until the other end of the row/column is reached
 function wrapLogic1(maze, pos) {
   let heading = calcHeading(pos.direction);
   let opposite = { x: heading.x * -1, y: heading.y * -1 };
@@ -19,6 +21,9 @@ function wrapLogic1(maze, pos) {
   return wrap;
 }
 
+// squares are the six faces of the cube: x,y is the top left corner of the face
+// in the map, and wrap says for each direction we can leave the face through
+// into the void, which face we arrive to and which direction we will be facing
 function wrapLogic2(squares, width) {
   return (maze, pos) => {
     let offset = { x: pos.x % width, y: pos.y % width };
@@ -26,6 +31,9 @@ function wrapLogic2(squares, width) {
     let [i, direction] = squares.find(
       square => square.x === pos.x - offset.x && square.y === pos.y - offset.y,
     ).wrap[pos.direction];
+    // where we land inside the new face depends on the directions we left and
+    // arrived with: either one coordinate flips to the other side of the face,
+    // or the coordinates swap (when turning between horizontal and vertical)
     let pair = [pos.direction, direction].sort().join("");
     let next;
     if (["02", "11", "33"].includes(pair)) next = { x: offset.x, y: mirror.y };
@@ -57,8 +65,7 @@ export function part1(input, wrapLogic = wrapLogic1) {
   maze = maze.split("\n");
   directions = directions.replace(/(R|L)/g, ",$1,").split(",");
   while (maze[pos.y][pos.x] !== ".") pos.x++;
-  while (directions.length > 0) {
-    let next = directions.shift();
+  for (let next of directions) {
     if (next === "R") pos.direction = (pos.direction + 1) % 4;
     if (next === "L") pos.direction = (4 + pos.direction - 1) % 4;
     if (Number.isInteger(+next)) pos = walk(maze, pos, +next, wrapLogic);
@@ -66,6 +73,9 @@ export function part1(input, wrapLogic = wrapLogic1) {
   return (pos.y + 1) * 1000 + (pos.x + 1) * 4 + pos.direction;
 }
 
+// the way the cube folds is hard coded for the two layouts we know: the one of
+// the example and the one of the real inputs (which seem to all share the same
+// layout, only the walls and the path are different)
 export function part2(input) {
   if (input.length > 200) {
     let squares = [

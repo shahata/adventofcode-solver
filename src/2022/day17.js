@@ -18,6 +18,8 @@ function moveIfPossible(cave, pos, cells, offset) {
   return false;
 }
 
+// once the top rows of the cave look the same for the third time, assume the
+// rocks keep piling up in a loop: the same number of rocks adds the same height
 function detectLoop(cave, height, memory, window) {
   let snapshot = JSON.stringify(cave.slice(0, window));
   let found = memory.filter(s => s.snapshot === snapshot);
@@ -61,6 +63,8 @@ export function part1(input, times = 2022) {
   let height = 0;
   for (let i = 0; i < times; i++) {
     let { cells, shapeHeight } = shapes[i % shapes.length];
+    // cave[0] is the top row, keep exactly three empty rows above the tower
+    // plus room for the new shape, which then starts at the top
     while (depth < height + shapeHeight + 3) {
       cave.unshift(new Array(7).fill("."));
       depth++;
@@ -71,6 +75,7 @@ export function part1(input, times = 2022) {
     }
     let loop = memory && detectLoop(cave, height, memory, 100);
     if (loop) {
+      // skip as many whole loops as fit in the remaining rocks
       let mul = Math.floor((times - i) / loop.indexDiff);
       i += mul * loop.indexDiff;
       depth += mul * loop.heightDiff;

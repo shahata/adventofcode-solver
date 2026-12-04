@@ -5,15 +5,17 @@ const step = {
   right: { x: 1, y: 0, turn: "down" },
 };
 
-function test({ map, current }, add = undefined) {
-  let visited = new Set();
+// Walks the guard until she leaves the map (returns true) or gets stuck in a
+// loop (returns false). She is in a loop once she repeats a turn she already
+// made, so only the turns are remembered. The positions she walks through are
+// added to `visited` when it is passed (part 2 does not need them).
+function patrol(map, start, visited = undefined) {
   let turns = new Set();
-  if (add) map[add.y][add.x] = "#";
-  map[current.y][current.x] = ".";
+  let current = start;
   while (map[current.y]?.[current.x]) {
     let next = { ...current };
     while (map[next.y]?.[next.x] === ".") {
-      if (!add) visited.add(`${next.x},${next.y}`);
+      if (visited) visited.add(`${next.x},${next.y}`);
       next.x += step[current.direction].x;
       next.y += step[current.direction].y;
     }
@@ -21,31 +23,43 @@ function test({ map, current }, add = undefined) {
       next.x -= step[current.direction].x;
       next.y -= step[current.direction].y;
       next.direction = step[current.direction].turn;
-      if (turns.has(`${next.x},${next.y},${next.direction}`)) return turns;
-      turns.add(`${next.x},${next.y},${next.direction}`);
+      let turn = `${next.x},${next.y},${next.direction}`;
+      if (turns.has(turn)) return false;
+      turns.add(turn);
     }
     current = next;
   }
-  return add ? undefined : visited;
+  return true;
 }
 
 function parse(input) {
   let map = input.split("\n").map(line => line.split(""));
-  let startY = map.findIndex(line => line.includes("^"));
-  let startX = map[startY].indexOf("^");
-  let current = { x: startX, y: startY, direction: "up" };
-  return { map, current };
+  let y = map.findIndex(line => line.includes("^"));
+  let x = map[y].indexOf("^");
+  map[y][x] = ".";
+  return { map, start: { x, y, direction: "up" } };
 }
 
 export function part1(input) {
-  return test(parse(input)).size;
+  let { map, start } = parse(input);
+  let visited = new Set();
+  patrol(map, start, visited);
+  return visited.size;
 }
 
 export function part2(input) {
   let count = 0;
-  test(parse(input)).forEach(pos => {
+  let { map, start } = parse(input);
+  let visited = new Set();
+  patrol(map, start, visited);
+  // an obstruction changes nothing unless it is on the guard's original path,
+  // and it is not allowed on her starting position
+  visited.delete(`${start.x},${start.y}`);
+  for (let pos of visited) {
     let [x, y] = pos.split(",").map(Number);
-    if (test(parse(input), { x, y })) count++;
-  });
+    let { map, start } = parse(input);
+    map[y][x] = "#";
+    if (!patrol(map, start)) count++;
+  }
   return count;
 }

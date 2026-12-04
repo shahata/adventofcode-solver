@@ -1,7 +1,24 @@
+function parse(input) {
+  let [numbers, ...boards] = input.split("\n\n");
+  return {
+    numbers: numbers.split(",").map(Number),
+    boards: boards.map(board =>
+      board.split("\n").map(row =>
+        row
+          .trim()
+          .split(/\s+/)
+          .map(n => ({ marked: false, number: +n })),
+      ),
+    ),
+  };
+}
+
 function mark(board, number) {
-  board.forEach(row =>
-    row.forEach(slot => slot.number === number && (slot.marked = true)),
-  );
+  for (let row of board) {
+    for (let slot of row) {
+      if (slot.number === number) slot.marked = true;
+    }
+  }
 }
 
 function winner(board) {
@@ -10,32 +27,21 @@ function winner(board) {
   return winnerRow || winnerCol;
 }
 
-function calc(board) {
-  let sum = 0;
-  board.forEach(row =>
-    row.forEach(slot => !slot.marked && (sum += slot.number)),
-  );
-  return sum;
+function sumUnmarked(board) {
+  let unmarked = board.flat().filter(slot => !slot.marked);
+  return unmarked.reduce((sum, slot) => sum + slot.number, 0);
 }
 
 export function part1(input, win = true) {
-  let [numbers, ...boards] = input.split("\n\n");
-  numbers = numbers.split(",").map(n => +n);
-  boards = boards.map(board =>
-    board.split("\n").map(row =>
-      row
-        .trim()
-        .split(/\s+/)
-        .map(n => ({ marked: false, number: +n })),
-    ),
-  );
+  let { numbers, boards } = parse(input);
   for (let number of numbers) {
     for (let board of boards) {
       mark(board, number);
       if (winner(board)) {
         if (win || boards.length === 1) {
-          return number * calc(board);
+          return number * sumUnmarked(board);
         } else {
+          // a board that won stops playing, until only the last one is left
           boards = boards.filter(b => b !== board);
         }
       }

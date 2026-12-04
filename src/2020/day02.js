@@ -1,22 +1,25 @@
-export function part1(input) {
-  let result = input.split("\n").filter(x => {
-    let [, start, end, character, password] = x.match(
+function parse(input) {
+  return input.split("\n").map(line => {
+    let [, first, second, character, password] = line.match(
       /^(\d+)-(\d+) (.): (.*)$/,
     );
+    return { first: +first, second: +second, character, password };
+  });
+}
+
+export function part1(input) {
+  // the two numbers are the min and max times the character may appear
+  return parse(input).filter(({ first, second, character, password }) => {
     let count = password.split("").filter(x => x === character).length;
-    return count >= +start && count <= +end;
+    return count >= first && count <= second;
   }).length;
-  return result;
 }
 
 export function part2(input) {
-  let result = input.split("\n").filter(x => {
-    let [, start, end, character, password] = x.match(
-      /^(\d+)-(\d+) (.): (.*)$/,
-    );
-    let a = password[start - 1] === character ? 1 : 0;
-    let b = password[end - 1] === character ? 1 : 0;
-    return a + b === 1;
+  // the two numbers are (1-based) positions, exactly one should match
+  return parse(input).filter(({ first, second, character, password }) => {
+    let a = password[first - 1] === character;
+    let b = password[second - 1] === character;
+    return a !== b;
   }).length;
-  return result;
 }
