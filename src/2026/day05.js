@@ -1,4 +1,4 @@
-let dict = {
+let buttons = {
   add: n => curr => curr * 10 + n,
   mul: n => curr => curr * n,
   div: n => curr => Math.floor(curr / n),
@@ -7,31 +7,34 @@ let dict = {
   bksp: () => curr => Math.floor(curr / 10),
 };
 
-function fn(key) {
+function parseButton(key) {
   key = key.replaceAll(/\[|\]/g, "");
-  if (!isNaN(Number(key))) return dict.add(Number(key));
-  if (key.startsWith("*")) return dict.mul(Number(key.slice(1)));
-  if (key.startsWith("/")) return dict.div(Number(key.slice(1)));
-  if (key.includes("->")) return dict.subs(...key.split("->"));
-  return dict[key]();
+  if (!isNaN(Number(key))) return buttons.add(Number(key));
+  if (key.startsWith("*")) return buttons.mul(Number(key.slice(1)));
+  if (key.startsWith("/")) return buttons.div(Number(key.slice(1)));
+  if (key.includes("->")) return buttons.subs(...key.split("->"));
+  return buttons[key]();
 }
 
-export function part1(input, limit = 3) {
-  let buttons = input.split(" ").map(key => fn(key));
-  let numbers = new Set([0]);
-  for (let i = 1; i <= limit; i++) {
-    let done = true;
-    for (let curr of [...numbers.keys()]) {
-      for (let key of buttons) {
+export function part1(input, presses = 3) {
+  let keys = input.split(" ").map(parseButton);
+  let seen = new Set([0]);
+  let frontier = [0];
+  for (let i = 0; i < presses && frontier.length > 0; i++) {
+    let next = [];
+    for (let curr of frontier) {
+      for (let key of keys) {
         let result = key(curr);
-        result = result > 9999 ? curr : result;
-        if (!numbers.has(result)) done = false;
-        numbers.add(result);
+        // the screen fits four digits, a press that overflows it does nothing
+        // (part 1 never gets there in three presses)
+        if (result > 9999 || seen.has(result)) continue;
+        seen.add(result);
+        next.push(result);
       }
     }
-    if (done) break;
+    frontier = next;
   }
-  return [...numbers.keys()].reduce((a, b) => a + b, 0);
+  return [...seen].reduce((a, b) => a + b, 0);
 }
 
 export function part2(input) {
