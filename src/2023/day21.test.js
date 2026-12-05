@@ -34,9 +34,9 @@ describe("day21 2023", () => {
       expect(part2(example, 10)).toEqual(50);
       expect(part2(example, 50)).toEqual(1594);
       expect(part2(example, 100)).toEqual(6536);
-      // expect(part2(example, 500)).toEqual(167004);
-      // expect(part2(example, 1000)).toEqual(668697);
-      // expect(part2(example, 5000)).toEqual(16733044);
+      expect(part2(example, 500)).toEqual(167004);
+      expect(part2(example, 1000)).toEqual(668697);
+      expect(part2(example, 5000)).toEqual(16733044);
     });
 
     test("it should work for part 2 input", () => {

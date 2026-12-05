@@ -6,7 +6,7 @@ let input = readInput(import.meta.url);
 
 describe("day25 2018", () => {
   describe("part1", () => {
-    test("it should work for part 1 example 1", () => {
+    test("it should work for part 1 examples", () => {
       expect(
         part1(
           [
@@ -21,9 +21,7 @@ describe("day25 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(2);
-    });
 
-    test("it should work for part 1 example 2", () => {
       expect(
         part1(
           [
@@ -40,9 +38,7 @@ describe("day25 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(4);
-    });
 
-    test("it should work for part 1 example 3", () => {
       expect(
         part1(
           [
@@ -59,9 +55,7 @@ describe("day25 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(3);
-    });
 
-    test("it should work for part 1 example 4", () => {
       expect(
         part1(
           [
@@ -86,7 +80,7 @@ describe("day25 2018", () => {
   });
 
   describe("part2", () => {
-    test("it should work for part 2 examples", () => {
+    test("it should work for part 2 input", () => {
       expect(part2()).toEqual(undefined);
     });
   });

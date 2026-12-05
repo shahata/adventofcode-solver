@@ -13,9 +13,7 @@ describe("day07 2016", () => {
       expect(part1((s3 = "aaaa[qwer]tyui"))).toEqual(0);
       expect(part1((s4 = "ioxxoj[asdfgh]zxcvbn"))).toEqual(1);
       expect(part1([s1, s2, s3, s4].join("\n"))).toEqual(2);
-    });
-
-    test("it should support multiple hypernets", () => {
+      // multiple hypernets
       expect(part1("abba[abba]a[xxxx]qrst")).toEqual(0);
     });
 

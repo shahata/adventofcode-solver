@@ -9,8 +9,10 @@ describe("day14 2015", () => {
     test("it should work for part 1 examples", () => {
       expect(
         part1(
-          `Comet can fly 14 km/s for 10 seconds, but then must rest for 127 seconds.
-Dancer can fly 16 km/s for 11 seconds, but then must rest for 162 seconds.`,
+          [
+            "Comet can fly 14 km/s for 10 seconds, but then must rest for 127 seconds.",
+            "Dancer can fly 16 km/s for 11 seconds, but then must rest for 162 seconds.",
+          ].join("\n"),
           1000,
         ),
       ).toEqual(1120);
@@ -25,8 +27,10 @@ Dancer can fly 16 km/s for 11 seconds, but then must rest for 162 seconds.`,
     test("it should work for part 2 examples", () => {
       expect(
         part2(
-          `Comet can fly 14 km/s for 10 seconds, but then must rest for 127 seconds.
-  Dancer can fly 16 km/s for 11 seconds, but then must rest for 162 seconds.`,
+          [
+            "Comet can fly 14 km/s for 10 seconds, but then must rest for 127 seconds.",
+            "  Dancer can fly 16 km/s for 11 seconds, but then must rest for 162 seconds.",
+          ].join("\n"),
           1000,
         ),
       ).toEqual(689);

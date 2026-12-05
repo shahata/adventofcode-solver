@@ -9,14 +9,16 @@ describe("day21 2016", () => {
     test("it should work for part 1 examples", () => {
       expect(
         part1(
-          `swap position 4 with position 0
-swap letter d with letter b
-reverse positions 0 through 4
-rotate left 1 step
-move position 1 to position 4
-move position 3 to position 0
-rotate based on position of letter b
-rotate based on position of letter d`,
+          [
+            "swap position 4 with position 0",
+            "swap letter d with letter b",
+            "reverse positions 0 through 4",
+            "rotate left 1 step",
+            "move position 1 to position 4",
+            "move position 3 to position 0",
+            "rotate based on position of letter b",
+            "rotate based on position of letter d",
+          ].join("\n"),
           "abcde",
         ),
       ).toEqual("decab");
@@ -31,14 +33,16 @@ rotate based on position of letter d`,
     test("it should work for part 2 examples", () => {
       expect(
         part2(
-          `swap position 4 with position 0
-swap letter d with letter b
-reverse positions 0 through 4
-rotate left 1 step
-move position 1 to position 4
-move position 3 to position 0
-rotate based on position of letter b
-rotate based on position of letter d`,
+          [
+            "swap position 4 with position 0",
+            "swap letter d with letter b",
+            "reverse positions 0 through 4",
+            "rotate left 1 step",
+            "move position 1 to position 4",
+            "move position 3 to position 0",
+            "rotate based on position of letter b",
+            "rotate based on position of letter d",
+          ].join("\n"),
           "decab",
         ),
       ).toEqual("abcde");

@@ -9,10 +9,12 @@ describe("day08 2016", () => {
     test("it should work for part 1 examples", () => {
       expect(
         part1(
-          `rect 3x2
-rotate column x=1 by 1
-rotate row y=0 by 4
-rotate column x=1 by 1`,
+          [
+            "rect 3x2",
+            "rotate column x=1 by 1",
+            "rotate row y=0 by 4",
+            "rotate column x=1 by 1",
+          ].join("\n"),
           7,
           3,
         ),
@@ -28,10 +30,12 @@ rotate column x=1 by 1`,
     test("it should work for part 2 examples", () => {
       expect(
         part2(
-          `rect 3x2
-rotate column x=1 by 1
-rotate row y=0 by 4
-rotate column x=1 by 1`,
+          [
+            "rect 3x2",
+            "rotate column x=1 by 1",
+            "rotate row y=0 by 4",
+            "rotate column x=1 by 1",
+          ].join("\n"),
           7,
           3,
         ),

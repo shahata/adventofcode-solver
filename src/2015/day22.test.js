@@ -8,20 +8,10 @@ describe("day22 2015", () => {
   describe("part1", () => {
     test("it should work for part 1 examples", () => {
       expect(
-        part1(
-          `Hit Points: 13
-Damage: 8`,
-          10,
-          250,
-        ),
+        part1(["Hit Points: 13", "Damage: 8"].join("\n"), 10, 250),
       ).toEqual(173 + 53);
       expect(
-        part1(
-          `Hit Points: 14
-Damage: 8`,
-          10,
-          250,
-        ),
+        part1(["Hit Points: 14", "Damage: 8"].join("\n"), 10, 250),
       ).toEqual(229 + 113 + 73 + 173 + 53);
     });
 

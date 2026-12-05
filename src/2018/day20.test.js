@@ -6,19 +6,15 @@ let input = readInput(import.meta.url);
 
 describe("day20 2018", () => {
   describe("part1", () => {
-    test("it should work for part 1 examples 1", () => {
+    test("it should work for part 1 examples", () => {
       expect(part1("^WNE$")).toEqual(3);
       expect(part1("^ENWWW(NEEE|SSE(EE|N))$")).toEqual(10);
       expect(part1("^ENNWSWW(NEWS|)SSSEEN(WNSE|)EE(SWEN|)NNN$")).toEqual(18);
-    });
 
-    test("it should work for part 1 examples 2", () => {
       expect(
         part1("^ESSWWN(E|NNENN(EESS(WNSE|)SSS|WWWSSSSE(SW|NNNE)))$"),
       ).toEqual(23);
-    });
 
-    test("it should work for part 1 examples 3", () => {
       expect(
         part1(
           "^WSSEESWWWNW(S|NENNEEEENN(ESSSSW(NWSW|SSEN)|WSWWN(E|WWS(E|SS))))$",

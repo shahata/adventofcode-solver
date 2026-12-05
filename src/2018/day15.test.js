@@ -6,7 +6,7 @@ let input = readInput(import.meta.url);
 
 describe("day15 2018", () => {
   describe("part1", () => {
-    test("it should work for part 1 examples 1", () => {
+    test("it should work for part 1 examples", () => {
       expect(
         part1(
           [
@@ -20,9 +20,7 @@ describe("day15 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(27730);
-    });
 
-    test("it should work for part 1 examples 2", () => {
       expect(
         part1(
           [
@@ -36,9 +34,7 @@ describe("day15 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(36334);
-    });
 
-    test("it should work for part 1 examples 3", () => {
       expect(
         part1(
           [
@@ -52,9 +48,7 @@ describe("day15 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(27755);
-    });
 
-    test("it should work for part 1 examples 4", () => {
       expect(
         part1(
           [
@@ -68,9 +62,7 @@ describe("day15 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(28944);
-    });
 
-    test("it should work for part 1 examples 5", () => {
       expect(
         part1(
           [
@@ -94,7 +86,7 @@ describe("day15 2018", () => {
   });
 
   describe("part2", () => {
-    test("it should work for part 2 examples 1", () => {
+    test("it should work for part 2 examples", () => {
       expect(
         part2(
           [
@@ -108,9 +100,7 @@ describe("day15 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(4988);
-    });
 
-    test("it should work for part 2 examples 2", () => {
       expect(
         part2(
           [
@@ -124,9 +114,7 @@ describe("day15 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(31284);
-    });
 
-    test("it should work for part 2 examples 3", () => {
       expect(
         part2(
           [
@@ -140,9 +128,7 @@ describe("day15 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(3478);
-    });
 
-    test("it should work for part 2 examples 4", () => {
       expect(
         part2(
           [
@@ -156,9 +142,7 @@ describe("day15 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(6474);
-    });
 
-    test("it should work for part 2 examples 5", () => {
       expect(
         part2(
           [

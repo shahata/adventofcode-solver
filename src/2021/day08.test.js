@@ -39,9 +39,7 @@ describe("day08 2021", () => {
           ].join("\n"),
         ),
       ).toEqual(5353);
-    });
 
-    test("it should work for part 2 example", () => {
       expect(
         part2(
           [
