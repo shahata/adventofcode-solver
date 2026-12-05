@@ -28,12 +28,15 @@ function print(points) {
   return banner.map(x => x.join("")).join("\n");
 }
 
-export function day(input) {
-  let points = input.split("\n").map(line => {
+function parse(input) {
+  return input.split("\n").map(line => {
     let [x, y, xDiff, yDiff] = line.match(/-?\d+/g).map(Number);
     return { x, y, xDiff, yDiff };
   });
+}
 
+// the second in which the message appears
+function messageTime(points) {
   // The points converge to form the message and then drift apart again, so
   // assume the message appears at the second they span the minimal height.
   let heightAfter = seconds => {
@@ -49,5 +52,14 @@ export function day(input) {
     nextHeight = heightAfter(secs + 1);
   }
 
-  return { part1: ocr(print(move(points, secs))), part2: secs };
+  return secs;
+}
+
+export function part1(input) {
+  let points = parse(input);
+  return ocr(print(move(points, messageTime(points))));
+}
+
+export function part2(input) {
+  return messageTime(parse(input));
 }

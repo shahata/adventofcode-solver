@@ -67,16 +67,10 @@ async function solver(session, year, day) {
   );
   console.log("----------------------------");
   let input = await readInput(session, year, `${day}`);
-  if (module.day) {
-    let { part1, part2 } = await timerify(() => module.day(input));
-    console.log(await submit(1, part1));
-    console.log(await submit(2, part2, duration));
-  } else {
-    let part1 = await timerify(() => module.part1(input));
-    console.log(await submit(1, part1, duration));
-    let part2 = await timerify(() => module.part2(input));
-    console.log(await submit(2, part2, duration));
-  }
+  let part1 = await timerify(() => module.part1(input));
+  console.log(await submit(1, part1, duration));
+  let part2 = await timerify(() => module.part2(input));
+  console.log(await submit(2, part2, duration));
   return day + 1;
 }
 

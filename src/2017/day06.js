@@ -1,9 +1,10 @@
-export function day(input) {
-  let banks = input.split(/\s+/).map(Number);
-  let memory = {};
+// redistributes the blocks (in place) until we get to a state that we have
+// already seen, and returns the number of rounds it took
+function redistribute(banks) {
+  let seen = new Set();
   let rounds = 0;
-  while (memory[banks.join("-")] === undefined) {
-    memory[banks.join("-")] = rounds;
+  while (!seen.has(banks.join("-"))) {
+    seen.add(banks.join("-"));
     rounds++;
 
     // the first of the banks with the most blocks
@@ -25,8 +26,16 @@ export function day(input) {
     }
   }
 
-  return {
-    part1: rounds,
-    part2: rounds - memory[banks.join("-")],
-  };
+  return rounds;
+}
+
+export function part1(input) {
+  return redistribute(input.split(/\s+/).map(Number));
+}
+
+export function part2(input) {
+  let banks = input.split(/\s+/).map(Number);
+  redistribute(banks);
+  // starting from the repeated state, we see it again after one full loop
+  return redistribute(banks);
 }

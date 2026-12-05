@@ -76,16 +76,10 @@ export async function solveDay(year, day) {
   console.log(`Solution for ${year}/${dayName(day)}!!!`);
   console.log("----------------------------");
   let result, duration;
-  if (module.day) {
-    ({ result, duration } = await timerify(() => module.day(input)));
-    console.log(`Part1: ${result.part1}`);
-    console.log(`Part2: ${result.part2}`, duration);
-  } else {
-    ({ result, duration } = await timerify(() => module.part1(input)));
-    console.log(`Part1: ${result}`, duration);
-    ({ result, duration } = await timerify(() => module.part2(input)));
-    console.log(`Part2: ${result}`, duration);
-  }
+  ({ result, duration } = await timerify(() => module.part1(input)));
+  console.log(`Part1: ${result}`, duration);
+  ({ result, duration } = await timerify(() => module.part2(input)));
+  console.log(`Part2: ${result}`, duration);
   console.log("");
 }
 

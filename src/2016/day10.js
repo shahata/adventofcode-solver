@@ -1,17 +1,13 @@
-export function day(input, low = 17, high = 61) {
-  let part1;
-
+// runs the factory and returns the outputs. onPair (if given) is called
+// whenever a bot holds two chips, with the bot and its low and high chips
+function run(input, onPair = undefined) {
   function assign(state, dest, index, value) {
     state[dest] = {
       ...state[dest],
       [index]: (state[dest][index] || []).concat(value).sort((a, b) => a - b),
     };
-    if (
-      dest === "bots" &&
-      state[dest][index][0] === low &&
-      state[dest][index][1] === high
-    ) {
-      part1 = index;
+    if (dest === "bots" && state[dest][index].length === 2) {
+      onPair?.(index, state[dest][index][0], state[dest][index][1]);
     }
     return state;
   }
@@ -51,6 +47,18 @@ export function day(input, low = 17, high = 61) {
     /**/
   }
 
-  let part2 = state.outputs[0][0] * state.outputs[1][0] * state.outputs[2][0];
-  return { part1, part2 };
+  return state.outputs;
+}
+
+export function part1(input, low = 17, high = 61) {
+  let found;
+  run(input, (bot, a, b) => {
+    if (a === low && b === high) found = bot;
+  });
+  return found;
+}
+
+export function part2(input) {
+  let outputs = run(input);
+  return outputs[0][0] * outputs[1][0] * outputs[2][0];
 }

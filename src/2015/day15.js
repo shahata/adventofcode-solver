@@ -20,12 +20,18 @@ function* divide(total, count) {
   }
 }
 
-export function day(input) {
+// the best score of a cookie, out of the cookies with the wanted calories
+function bestCookie(input, wanted) {
   let ingredients = parse(input);
-  let part1 = 0;
-  let part2 = 0;
+  let best = 0;
 
   for (let spoons of divide(100, ingredients.length)) {
+    let calories = 0;
+    for (let i = 0; i < ingredients.length; i++) {
+      calories += ingredients[i].calories * spoons[i];
+    }
+    if (wanted !== undefined && calories !== wanted) continue;
+
     let score = 1;
     for (let p = 0; p < ingredients[0].properties.length; p++) {
       let sum = 0;
@@ -34,17 +40,16 @@ export function day(input) {
       }
       score *= Math.max(0, sum);
     }
-
-    let calories = 0;
-    for (let i = 0; i < ingredients.length; i++) {
-      calories += ingredients[i].calories * spoons[i];
-    }
-
-    part1 = Math.max(part1, score);
-    if (calories === 500) {
-      part2 = Math.max(part2, score);
-    }
+    best = Math.max(best, score);
   }
 
-  return { part1, part2 };
+  return best;
+}
+
+export function part1(input) {
+  return bestCookie(input);
+}
+
+export function part2(input) {
+  return bestCookie(input, 500);
 }

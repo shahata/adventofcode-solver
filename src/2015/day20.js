@@ -13,9 +13,10 @@ function firstHouse(target, presentsPerElf, maxVisits = Infinity) {
   return presents.findIndex(x => x >= target);
 }
 
-export function day(input, part1Only = false) {
-  input = +input;
-  let part1 = firstHouse(input, 10);
-  let part2 = part1Only ? undefined : firstHouse(input, 11, 50);
-  return { part1, part2 };
+export function part1(input) {
+  return firstHouse(+input, 10);
+}
+
+export function part2(input) {
+  return firstHouse(+input, 11, 50);
 }

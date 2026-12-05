@@ -17,35 +17,32 @@ function distance({ x, y }) {
   return Math.abs(x) + Math.abs(y);
 }
 
-export function day(input) {
-  let destination = parse(input).reduce(
-    (state, next) => {
-      let direction =
-        (state.direction + next.turn + directions.length) % directions.length;
-      // walk one block at a time, part 2 cares about every location on the way
-      return new Array(next.count).fill().reduce(state => {
-        let x = state.x + directions[direction].x;
-        let y = state.y + directions[direction].y;
-        if (state.history[`${x},${y}`]) {
-          state.twice = state.twice || { x, y };
-        } else {
-          state.history[`${x},${y}`] = true;
-        }
-        return {
-          direction,
-          x,
-          y,
-          history: state.history,
-          twice: state.twice,
-        };
-      }, state);
-    },
-    { direction: 0, x: 0, y: 0, history: { "0,0": true } },
-  );
-  destination.twice = destination.twice || { x: NaN, y: NaN };
+// walks one block at a time, part 2 cares about every location on the way
+function* walk(input) {
+  let direction = 0;
+  let x = 0;
+  let y = 0;
+  yield { x, y };
+  for (let { turn, count } of parse(input)) {
+    direction = (direction + turn + directions.length) % directions.length;
+    for (let i = 0; i < count; i++) {
+      x += directions[direction].x;
+      y += directions[direction].y;
+      yield { x, y };
+    }
+  }
+}
 
-  return {
-    part1: distance(destination),
-    part2: distance(destination.twice),
-  };
+export function part1(input) {
+  return distance([...walk(input)].at(-1));
+}
+
+export function part2(input) {
+  let history = new Set();
+  for (let location of walk(input)) {
+    let key = `${location.x},${location.y}`;
+    if (history.has(key)) return distance(location);
+    history.add(key);
+  }
+  return NaN;
 }

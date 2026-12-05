@@ -47,7 +47,8 @@ function count(pit, type) {
   return pit.reduce((sum, row) => sum + row.filter(x => x === type).length, 0);
 }
 
-export function day(input) {
+// the pit after all the water has flowed, without the extra row on top
+function fill(input) {
   let base = { x: Infinity, y: Infinity };
   let end = { x: -Infinity, y: -Infinity };
   let lines = input.split("\n").map(x => {
@@ -82,7 +83,14 @@ export function day(input) {
     }
   });
   flow(pit, 500 - base.x, 0);
-  let flowing = count(pit.slice(1), "|");
-  let settled = count(pit.slice(1), "~");
-  return { part1: flowing + settled, part2: settled };
+  return pit.slice(1);
+}
+
+export function part1(input) {
+  let pit = fill(input);
+  return count(pit, "|") + count(pit, "~");
+}
+
+export function part2(input) {
+  return count(fill(input), "~");
 }
