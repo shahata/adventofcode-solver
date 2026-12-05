@@ -56,108 +56,44 @@
       ],
       "datasets": [
         {
-          "label": "DimaGalchenko",
-          "data": [
-            10,
-            20,
-            37,
-            48,
-            58,
-            62,
-            66,
-            70
-          ],
-          "fill": false
-        },
-        {
           "label": "Rostyslav Makhanko",
           "data": [
+            2,
+            3,
+            6,
+            7,
+            10,
             9,
-            18,
-            36,
-            45,
-            53,
-            54,
-            60,
-            65
+            16,
+            26,
+            27,
+            29
           ],
           "fill": false
         },
         {
           "label": "Anton Kolhun",
           "data": [
+            4,
+            7,
+            5,
+            4,
+            10,
+            7,
             11,
-            22,
-            35,
-            42,
-            53,
-            52,
-            55,
-            57
+            18,
+            17,
+            18
           ],
           "fill": false
         },
         {
           "label": "Maksym Netreba",
           "data": [
-            1,
-            2,
-            22,
-            34,
-            43,
-            45,
-            44,
-            39
-          ],
-          "fill": false
-        },
-        {
-          "label": "Domas Maksimas",
-          "data": [
-            4,
-            9,
-            21,
-            25,
-            28,
-            19,
-            21,
-            20
-          ],
-          "fill": false
-        },
-        {
-          "label": "Emilija Puronaite",
-          "data": [
-            7,
-            15,
-            30,
-            38,
-            42,
-            29,
-            21,
-            11
-          ],
-          "fill": false
-        },
-        {
-          "label": "Kamile Evelina Randall",
-          "data": [
-            2,
-            5,
-            16,
-            21,
-            27,
-            19,
-            10,
-            1
-          ],
-          "fill": false
-        },
-        {
-          "label": "van-vanich-wix",
-          "data": [
-            -3,
             -6,
+            -13,
+            -8,
+            -4,
             0,
             0,
             0,
@@ -168,260 +104,251 @@
           "fill": false
         },
         {
-          "label": "Nachshon Schwartz",
+          "label": "Emilija Puronaite",
           "data": [
-            -21,
-            -41,
-            -25,
-            -15,
-            -19,
-            -21,
-            -16,
-            -13
-          ],
-          "fill": false
-        },
-        {
-          "label": "ykrukovsky",
-          "data": [
-            -1,
-            -2,
+            0,
+            0,
+            0,
             0,
             -1,
-            -6,
-            -10,
-            -13,
-            -16
-          ],
-          "fill": false
-        },
-        {
-          "label": "Tomer Groisman",
-          "data": [
-            -18,
-            -36,
-            -22,
             -16,
-            -11,
             -23,
-            -25,
-            -29
-          ],
-          "fill": false
-        },
-        {
-          "label": "Donatas Petrauskas",
-          "data": [
-            -7,
-            -13,
-            -10,
-            -12,
-            -15,
-            -25,
-            -32,
-            -40
-          ],
-          "fill": false
-        },
-        {
-          "label": "Dima Bildin",
-          "data": [
-            -11,
-            -21,
-            -24,
-            -34,
-            -42,
-            -48,
-            -47,
-            -46
+            -28,
+            -30,
+            -31
           ],
           "fill": false
         },
         {
           "label": "Shahar Talmi",
           "data": [
-            -25,
-            -49,
-            -50,
-            -53,
-            -46,
+            -32,
+            -64,
+            -80,
+            -91,
+            -89,
+            -88,
+            -91,
+            -88,
+            -93,
+            -95
+          ],
+          "fill": false
+        },
+        {
+          "label": "van-vanich-wix",
+          "data": [
+            -10,
+            -21,
+            -30,
+            -38,
             -43,
-            -47,
-            -49
+            -45,
+            -44,
+            -39,
+            -43
+          ],
+          "fill": false
+        },
+        {
+          "label": "Tomer Groisman",
+          "data": [
+            -25,
+            -51,
+            -52,
+            -54,
+            -54,
+            -68,
+            -69,
+            -68,
+            -71
+          ],
+          "fill": false
+        },
+        {
+          "label": "DimaGalchenko",
+          "data": [
+            3,
+            5,
+            7,
+            10,
+            15,
+            17,
+            22,
+            31
+          ],
+          "fill": false
+        },
+        {
+          "label": "Domas Maksimas",
+          "data": [
+            -3,
+            -6,
+            -9,
+            -13,
+            -15,
+            -26,
+            -23,
+            -19
+          ],
+          "fill": false
+        },
+        {
+          "label": "Kamile Evelina Randall",
+          "data": [
+            -5,
+            -10,
+            -14,
+            -17,
+            -16,
+            -26,
+            -34,
+            -38
+          ],
+          "fill": false
+        },
+        {
+          "label": "Nachshon Schwartz",
+          "data": [
+            -28,
+            -56,
+            -55,
+            -53,
+            -62,
+            -66,
+            -60,
+            -52
+          ],
+          "fill": false
+        },
+        {
+          "label": "ykrukovsky",
+          "data": [
+            -8,
+            -17,
+            -30,
+            -39,
+            -49,
+            -55,
+            -57,
+            -55
+          ],
+          "fill": false
+        },
+        {
+          "label": "Donatas Petrauskas",
+          "data": [
+            -14,
+            -28,
+            -40,
+            -50,
+            -58,
+            -70,
+            -76,
+            -79
+          ],
+          "fill": false
+        },
+        {
+          "label": "Dima Bildin",
+          "data": [
+            -18,
+            -36,
+            -54,
+            -72,
+            -85,
+            -93,
+            -91,
+            -85
           ],
           "fill": false
         },
         {
           "label": "Taras Petushkov",
           "data": [
-            0,
-            0,
-            -2,
-            -6,
-            -20,
-            -36,
-            -42,
-            -49
+            -7,
+            -15,
+            -32,
+            -44,
+            -63,
+            -81,
+            -86,
+            -88
           ],
           "fill": false
         },
         {
           "label": "neiios",
           "data": [
-            -20,
-            -39,
-            -45,
-            -58,
-            -68,
-            -79,
-            -84,
-            -90
+            -27,
+            -54,
+            -75,
+            -96,
+            -111,
+            -124,
+            -128,
+            -129
           ],
           "fill": false
         },
         {
           "label": "Vaidas Kascėnas",
           "data": [
-            -13,
-            -25,
-            -24,
-            -33,
-            -39,
-            -44,
-            -54
+            -20,
+            -40,
+            -54,
+            -71,
+            -82,
+            -89,
+            -98
           ],
           "fill": false
         },
         {
           "label": "Dor Ben Baruch",
           "data": [
-            5,
-            7,
-            16,
-            17,
-            16,
-            13
+            -2,
+            -8,
+            -14,
+            -21,
+            -27,
+            -32
           ],
           "fill": false
         },
         {
           "label": "Grintas Junevičius",
           "data": [
-            -4,
             -11,
-            -3,
-            -9,
-            -11,
-            -26
+            -26,
+            -33,
+            -47,
+            -54,
+            -71
           ],
           "fill": false
         },
         {
           "label": "Oleksandr Yakover",
           "data": [
-            -10,
-            -18,
-            -18,
-            -23,
-            -30,
-            -37
+            -17,
+            -33,
+            -48,
+            -61,
+            -73,
+            -82
           ],
           "fill": false
         },
         {
           "label": "Denys Rybalka",
           "data": [
-            -23,
-            -45,
-            -40,
-            -51,
-            -60,
-            -74
-          ],
-          "fill": false
-        },
-        {
-          "label": "Justas Valskis",
-          "data": [
-            6,
-            12,
-            19,
-            21,
-            23
-          ],
-          "fill": false
-        },
-        {
-          "label": "ShaharR",
-          "data": [
-            -2,
-            -4,
-            6,
-            9,
-            10
-          ],
-          "fill": false
-        },
-        {
-          "label": "Gavin Rifkind",
-          "data": [
-            -22,
-            -43,
-            -24,
-            -31,
-            -44
-          ],
-          "fill": false
-        },
-        {
-          "label": "lukasmisiunas",
-          "data": [
-            -16,
-            -32,
-            -39,
-            -53,
-            -64
-          ],
-          "fill": false
-        },
-        {
-          "label": "Yehor Chornyi",
-          "data": [
-            -26,
-            -51,
-            -56,
-            -68,
-            -80
-          ],
-          "fill": false
-        },
-        {
-          "label": "Gal Elmalah",
-          "data": [
-            -24,
-            -47,
-            -26,
-            -13
-          ],
-          "fill": false
-        },
-        {
-          "label": "Eran Shtekel",
-          "data": [
-            -8,
-            -21,
-            -25,
-            -33
-          ],
-          "fill": false
-        },
-        {
-          "label": "Eddie Erlich",
-          "data": [
-            -15,
             -30,
-            -38,
-            -53
+            -60,
+            -70,
+            -89,
+            -103,
+            -119
           ],
           "fill": false
         }
@@ -485,70 +412,48 @@
       ],
       "datasets": [
         {
-          "label": "DimaGalchenko",
-          "data": [
-            6,
-            11,
-            15,
-            14,
-            16,
-            33,
-            45,
-            50
-          ],
-          "fill": false
-        },
-        {
           "label": "Rostyslav Makhanko",
           "data": [
-            5,
+            2,
+            3,
+            6,
+            7,
+            10,
             9,
-            14,
-            11,
-            11,
-            25,
-            39,
-            45
+            16,
+            26,
+            27,
+            29
           ],
           "fill": false
         },
         {
           "label": "Anton Kolhun",
           "data": [
+            4,
             7,
-            13,
-            13,
-            8,
+            5,
+            4,
+            10,
+            7,
             11,
-            23,
-            34,
-            37
+            18,
+            17,
+            18
           ],
           "fill": false
         },
         {
           "label": "Maksym Netreba",
           "data": [
-            -3,
-            -7,
+            -6,
+            -13,
+            -8,
+            -4,
             0,
             0,
-            1,
-            16,
-            23,
-            19
-          ],
-          "fill": false
-        },
-        {
-          "label": "Domas Maksimas",
-          "data": [
             0,
             0,
-            -1,
-            -9,
-            -14,
-            -10,
             0,
             0
           ],
@@ -557,70 +462,104 @@
         {
           "label": "Emilija Puronaite",
           "data": [
-            3,
-            6,
-            8,
-            4,
             0,
             0,
             0,
-            -9
+            0,
+            -1,
+            -16,
+            -23,
+            -28,
+            -30,
+            -31
           ],
           "fill": false
         },
         {
-          "label": "Kamile Evelina Randall",
+          "label": "Shahar Talmi",
           "data": [
-            -2,
-            -4,
-            -6,
-            -13,
-            -15,
-            -10,
-            -11,
-            -19
+            -32,
+            -64,
+            -80,
+            -91,
+            -89,
+            -88,
+            -91,
+            -88,
+            -93,
+            -95
           ],
           "fill": false
         },
         {
           "label": "van-vanich-wix",
           "data": [
-            -7,
-            -15,
-            -22,
-            -34,
-            -42,
-            -29,
+            -10,
             -21,
-            -20
+            -30,
+            -38,
+            -43,
+            -45,
+            -44,
+            -39,
+            -43
           ],
           "fill": false
         },
         {
-          "label": "Nachshon Schwartz",
+          "label": "Tomer Groisman",
           "data": [
             -25,
-            -50,
-            -47,
-            -49,
-            -61,
-            -50,
-            -37,
-            -33
+            -51,
+            -52,
+            -54,
+            -54,
+            -68,
+            -69,
+            -68,
+            -71
           ],
           "fill": false
         },
         {
-          "label": "ykrukovsky",
+          "label": "DimaGalchenko",
+          "data": [
+            3,
+            5,
+            7,
+            10,
+            15,
+            17,
+            22,
+            31
+          ],
+          "fill": false
+        },
+        {
+          "label": "Domas Maksimas",
+          "data": [
+            -3,
+            -6,
+            -9,
+            -13,
+            -15,
+            -26,
+            -23,
+            -19
+          ],
+          "fill": false
+        },
+        {
+          "label": "Kamile Evelina Randall",
           "data": [
             -5,
-            -11,
-            -22,
-            -35,
-            -48,
-            -39,
+            -10,
+            -14,
+            -17,
+            -16,
+            -26,
             -34,
-            -36
+            -38
           ],
           "fill": false
         }
@@ -684,38 +623,44 @@
       ],
       "datasets": [
         {
-          "label": "DimaGalchenko",
-          "data": [
-            1,
-            2,
-            2,
-            6,
-            5,
-            10,
-            11,
-            13
-          ],
-          "fill": false
-        },
-        {
           "label": "Rostyslav Makhanko",
           "data": [
-            0,
-            0,
-            1,
-            3,
-            0,
             2,
-            5,
-            8
+            3,
+            6,
+            7,
+            10,
+            9,
+            16,
+            26,
+            27,
+            29
           ],
           "fill": false
         },
         {
           "label": "Anton Kolhun",
           "data": [
-            2,
             4,
+            7,
+            5,
+            4,
+            10,
+            7,
+            11,
+            18,
+            17,
+            18
+          ],
+          "fill": false
+        },
+        {
+          "label": "Maksym Netreba",
+          "data": [
+            -6,
+            -13,
+            -8,
+            -4,
             0,
             0,
             0,
@@ -726,30 +671,34 @@
           "fill": false
         },
         {
-          "label": "Maksym Netreba",
+          "label": "Emilija Puronaite",
           "data": [
-            -8,
+            0,
+            0,
+            0,
+            0,
+            -1,
             -16,
-            -13,
-            -8,
-            -10,
-            -7,
-            -11,
-            -18
+            -23,
+            -28,
+            -30,
+            -31
           ],
           "fill": false
         },
         {
-          "label": "Domas Maksimas",
+          "label": "Shahar Talmi",
           "data": [
-            -5,
-            -9,
-            -14,
-            -17,
-            -25,
-            -33,
-            -34,
-            -37
+            -32,
+            -64,
+            -80,
+            -91,
+            -89,
+            -88,
+            -91,
+            -88,
+            -93,
+            -95
           ],
           "fill": false
         }
