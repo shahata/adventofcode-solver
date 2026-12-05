@@ -48,6 +48,8 @@ function runWorker(session, year, day = 1) {
         worker.postMessage({ type: "solveAll", session, year, day });
       } else if (e.data.type === "done") {
         document.getElementById("loader").style.display = "none";
+        console.log("");
+        console.log("Done :)");
         resolve();
       }
     };
