@@ -1,6 +1,10 @@
 import { execute } from "./day09.js";
 
+// the input is the program of the robot, or what its camera shows (like in
+// the examples)
 function createMap(input, commands) {
+  if (input.includes("#")) return input.split("\n").map(l => l.split(""));
+
   let output = [];
 
   let user = {

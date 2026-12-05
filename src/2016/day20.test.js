@@ -16,6 +16,10 @@ describe("day20 2016", () => {
   });
 
   describe("part2", () => {
+    test("it should work for part 2 examples", () => {
+      expect(part2(["5-8", "0-2", "4-7"].join("\n"), 9)).toEqual(2);
+    });
+
     test("it should work for part 2 input", () => {
       expect(part2(input)).toEqual(101);
     });

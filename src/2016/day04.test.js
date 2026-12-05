@@ -21,6 +21,12 @@ describe("day04 2016", () => {
   });
 
   describe("part2", () => {
+    test("it should work for part 2 examples", () => {
+      expect(
+        part2("qzmt-zixmtkozy-ivhz-343[zimth]", "very encrypted name"),
+      ).toEqual(343);
+    });
+
     test("it should work for part 2 input", () => {
       expect(part2(input)).toEqual(324);
     });

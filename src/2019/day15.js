@@ -69,12 +69,12 @@ function getDistances(map, src) {
   return distances;
 }
 
-export function part1(input) {
-  let { map, oxygen } = createMap(input);
+// the area is explored with the droid, unless it is already known (like in
+// the examples)
+export function part1(input, { map, oxygen } = createMap(input)) {
   return getDistances(map, "0,0").get(oxygen);
 }
 
-export function part2(input) {
-  let { map, oxygen } = createMap(input);
+export function part2(input, { map, oxygen } = createMap(input)) {
   return Math.max(...getDistances(map, oxygen).values());
 }

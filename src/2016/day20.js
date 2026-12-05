@@ -1,5 +1,3 @@
-const MAX_IP = 4294967295;
-
 // Joins overlapping and adjacent ranges, the result is sorted
 // and there is at least one allowed ip between every two ranges
 function merge(ranges) {
@@ -31,7 +29,7 @@ export function part1(input) {
   return merge(parse(input))[0][1] + 1;
 }
 
-export function part2(input) {
+export function part2(input, maxIp = 4294967295) {
   let merged = merge(parse(input)).reduce((sum, x) => sum + x[1] - x[0] + 1, 0);
-  return MAX_IP - merged + 1;
+  return maxIp - merged + 1;
 }

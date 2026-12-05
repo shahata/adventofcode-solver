@@ -48,10 +48,8 @@ export function part1(input) {
 }
 
 // the puzzle doesn't say it, but this is how the room is named in all inputs
-export function part2(input) {
+export function part2(input, name = "northpole object storage") {
   let rooms = parse(input);
-  let room = rooms.find(
-    room => decrypt(room.name, room.sector) === "northpole object storage",
-  );
+  let room = rooms.find(room => decrypt(room.name, room.sector) === name);
   return room && room.sector;
 }

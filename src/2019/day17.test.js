@@ -6,6 +6,22 @@ let input = readInput(import.meta.url);
 
 describe("day17 2019", () => {
   describe("part1", () => {
+    test("it should work for part 1 examples", () => {
+      expect(
+        part1(
+          [
+            "..#..........",
+            "..#..........",
+            "#######...###",
+            "#.#...#...#.#",
+            "#############",
+            "..#...#...#..",
+            "..#####...^..",
+          ].join("\n"),
+        ),
+      ).toEqual(76);
+    });
+
     test("it should work for part 1 input", () => {
       expect(part1(input)).toEqual(3936);
     });

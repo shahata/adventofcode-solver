@@ -19,12 +19,23 @@ function isPulled(program, x, y) {
   return output === 1;
 }
 
-export function part1(input) {
+// returns a function that tells whether the beam pulls at x,y. the input is
+// the program of the drone, or a drawing of the beam (like in the examples)
+function scanner(input) {
+  if (input.includes("#")) {
+    let rows = input.split("\n");
+    return (x, y) => (rows[y]?.[x] ?? ".") !== ".";
+  }
   let program = input.split(",").map(Number);
+  return (x, y) => isPulled(program, x, y);
+}
+
+export function part1(input) {
+  let pulled = scanner(input);
   let count = 0;
   for (let x = 0; x < 50; x++) {
     for (let y = 0; y < 50; y++) {
-      if (isPulled(program, x, y)) {
+      if (pulled(x, y)) {
         count++;
       }
     }
@@ -38,15 +49,14 @@ export function part1(input) {
 // the left edge only moves right when going down, so there is no need to
 // search for it from the start of each row (this far from the emitter there
 // are no more rows that the beam skips)
-export function part2(input) {
-  let program = input.split(",").map(Number);
-  let size = 100;
+export function part2(input, size = 100) {
+  let pulled = scanner(input);
   let x = 0;
   for (let y = size - 1; ; y++) {
-    while (!isPulled(program, x, y)) {
+    while (!pulled(x, y)) {
       x++;
     }
-    if (isPulled(program, x + size - 1, y - size + 1)) {
+    if (pulled(x + size - 1, y - size + 1)) {
       return x * 10000 + (y - size + 1);
     }
   }
