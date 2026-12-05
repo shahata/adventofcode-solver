@@ -7,13 +7,9 @@
 import { unstable_startWorker } from "wrangler";
 
 let file = name => new URL(name, import.meta.url).pathname;
-let session = process.env.ADVENT_SESSION;
 
 let worker = await unstable_startWorker({
   config: file("wrangler.local.toml"),
-  bindings: session
-    ? { ADVENT_SESSION: { type: "secret_text", value: session } }
-    : {},
   dev: {
     watch: false,
     server: {
