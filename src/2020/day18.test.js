@@ -18,6 +18,7 @@ describe("day18 2020", () => {
           ].join("\n"),
         ),
       ).toEqual(71 + 26 + 437 + 12240 + 13632);
+      expect(part1("1 + (2 * 3) + (4 * (5 + 6))")).toEqual(51);
     });
 
     test("it should work for part 1 input", () => {

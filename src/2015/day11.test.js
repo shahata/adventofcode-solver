@@ -8,6 +8,7 @@ describe("day11 2015", () => {
   describe("part1", () => {
     test("it should work for part 1 examples", () => {
       expect(part1("abcdefgh")).toEqual("abcdffaa");
+      expect(part1("ghijklmn")).toEqual("ghjaabcc");
     });
 
     test("it should work for part 1 input", () => {

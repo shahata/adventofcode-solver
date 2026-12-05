@@ -10,6 +10,7 @@ describe("day01 2018", () => {
       expect(part1("+1, +1, +1".split(", ").join("\n"))).toEqual(3);
       expect(part1("+1, +1, -2".split(", ").join("\n"))).toEqual(0);
       expect(part1("-1, -2, -3".split(", ").join("\n"))).toEqual(-6);
+      expect(part1(["+1", "-2", "+3", "+1"].join("\n"))).toEqual(3);
     });
 
     test("it should work for part 1 input", () => {
@@ -23,6 +24,7 @@ describe("day01 2018", () => {
       expect(part2("+3, +3, +4, -2, -4".split(", ").join("\n"))).toEqual(10);
       expect(part2("-6, +3, +8, +5, -6".split(", ").join("\n"))).toEqual(5);
       expect(part2("+7, +7, -2, -7, -4".split(", ").join("\n"))).toEqual(14);
+      expect(part2(["+1", "-2", "+3", "+1"].join("\n"))).toEqual(2);
     });
 
     test("it should work for part 2 input", () => {

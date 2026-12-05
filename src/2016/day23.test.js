@@ -18,7 +18,9 @@ describe("day23 2016", () => {
       expect(part1(oldInput, { a: 0, b: 0, c: 0, d: 0, index: 0 })).toEqual(
         317993,
       );
-      // expect(day(oldInput, {a: 0, b: 0, c: 1, d: 0, index: 0}).part2).toEqual(9227647);
+      expect(part1(oldInput, { a: 0, b: 0, c: 1, d: 0, index: 0 })).toEqual(
+        9227647,
+      );
       expect(
         part1(
           [

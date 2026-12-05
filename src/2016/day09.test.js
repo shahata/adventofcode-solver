@@ -12,6 +12,7 @@ describe("day09 2016", () => {
       expect(part1("(3x3)XYZ")).toEqual("XYZXYZXYZ".length);
       expect(part1("(6x1)(1x3)A")).toEqual("(1x3)A".length);
       expect(part1("X(8x2)(3x3)ABCY")).toEqual("X(3x3)ABC(3x3)ABCY".length);
+      expect(part1("A(2x2)BCD(2x2)EFG")).toEqual(11);
     });
 
     test("it should work for part 1 input", () => {

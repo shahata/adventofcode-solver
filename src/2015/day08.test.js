@@ -11,6 +11,9 @@ describe("day08 2015", () => {
       expect(part1('"abc"')).toEqual(5 - 3);
       expect(part1('"aaa\\"aaa"')).toEqual(10 - 7);
       expect(part1('"\\x27"')).toEqual(6 - 1);
+      expect(
+        part1(['""', '"abc"', '"aaa\\"aaa"', '"\\x27"'].join("\n")),
+      ).toEqual(12);
     });
 
     test("it should work for part 1 input", () => {
@@ -24,6 +27,9 @@ describe("day08 2015", () => {
       expect(part2('"abc"')).toEqual(9 - 5);
       expect(part2('"aaa\\"aaa"')).toEqual(16 - 10);
       expect(part2('"\\x27"')).toEqual(11 - 6);
+      expect(
+        part2(['""', '"abc"', '"aaa\\"aaa"', '"\\x27"'].join("\n")),
+      ).toEqual(19);
     });
 
     test("it should work for part 2 input", () => {

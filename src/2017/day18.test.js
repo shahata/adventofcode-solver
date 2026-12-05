@@ -31,6 +31,16 @@ describe("day18 2017", () => {
   });
 
   describe("part2", () => {
+    test("it should work for part 2 examples", () => {
+      expect(
+        part2(
+          ["snd 1", "snd 2", "snd p", "rcv a", "rcv b", "rcv c", "rcv d"].join(
+            "\n",
+          ),
+        ),
+      ).toEqual(3);
+    });
+
     test("it should work for part 2 input", () => {
       expect(part2(input)).toEqual(6858);
     });

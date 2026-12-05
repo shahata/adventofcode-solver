@@ -16,6 +16,9 @@ describe("day06 2015", () => {
           ].join("\n"),
         ),
       ).toEqual(1e6 - 1e3 - 4);
+      expect(part1("turn on 0,0 through 999,999")).toEqual(1000000);
+      expect(part1("toggle 0,0 through 999,0")).toEqual(1000);
+      expect(part1("turn off 499,499 through 500,500")).toEqual(0);
     });
 
     test("it should work for part 1 input", () => {

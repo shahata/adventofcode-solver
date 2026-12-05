@@ -63,6 +63,8 @@ describe("day10 2024", () => {
           ].join("\n"),
         ),
       ).toEqual(36);
+
+      expect(part1(["0123", "1234", "8765", "9876"].join("\n"))).toEqual(1);
     });
 
     test("it should work for part 1 input", () => {

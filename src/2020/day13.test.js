@@ -18,6 +18,11 @@ describe("day13 2020", () => {
   describe("part2", () => {
     test("it should work for part 2 examples", () => {
       expect(part2(["939", "7,13,x,x,59,x,31,19"].join("\n"))).toEqual(1068781);
+      expect(part2(["939", "17,x,13,19"].join("\n"))).toEqual(3417);
+      expect(part2(["939", "67,7,59,61"].join("\n"))).toEqual(754018);
+      expect(part2(["939", "67,x,7,59,61"].join("\n"))).toEqual(779210);
+      expect(part2(["939", "67,7,x,59,61"].join("\n"))).toEqual(1261476);
+      expect(part2(["939", "1789,37,47,1889"].join("\n"))).toEqual(1202161486);
     });
 
     test("it should work for part 2 input", () => {

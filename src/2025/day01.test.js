@@ -48,6 +48,7 @@ describe("day01 2025", () => {
           ].join("\n"),
         ),
       ).toEqual(6);
+      expect(part2("R1000")).toEqual(10);
     });
 
     test("it should work for part 2 input", () => {

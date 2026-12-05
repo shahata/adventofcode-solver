@@ -22,6 +22,9 @@ describe("day06 2023", () => {
       expect(
         part2(["Time:      7  15   30", "Distance:  9  40  200"].join("\n")),
       ).toEqual(71503);
+      expect(
+        part2(["Time:      71530", "Distance:  940200"].join("\n")),
+      ).toEqual(71503);
     });
 
     test("it should work for part 2 input", () => {

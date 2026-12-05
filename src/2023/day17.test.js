@@ -54,6 +54,17 @@ describe("day17 2023", () => {
           ].join("\n"),
         ),
       ).toEqual(94);
+      expect(
+        part2(
+          [
+            "111111111111",
+            "999999999991",
+            "999999999991",
+            "999999999991",
+            "999999999991",
+          ].join("\n"),
+        ),
+      ).toEqual(71);
     });
 
     test("it should work for part 2 input", () => {

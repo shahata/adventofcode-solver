@@ -26,6 +26,7 @@ describe("day18 2022", () => {
           ].join("\n"),
         ),
       ).toEqual(64);
+      expect(part1(["1,1,1", "2,1,1"].join("\n"))).toEqual(10);
     });
 
     test("it should work for part 1 input", () => {

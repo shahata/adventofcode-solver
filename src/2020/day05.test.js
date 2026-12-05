@@ -10,6 +10,9 @@ describe("day05 2020", () => {
       expect(
         part1(["BFFFBBFRRR", "FFFBBBFRRR", "BBFFBBFRLL"].join("\n")),
       ).toEqual(820);
+      expect(part1("FBFBBFFRLR")).toEqual(357);
+      expect(part1("BFFFBBFRRR")).toEqual(567);
+      expect(part1("FFFBBBFRRR")).toEqual(119);
     });
 
     test("it should work for part 1 input", () => {

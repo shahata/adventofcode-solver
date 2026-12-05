@@ -24,12 +24,12 @@ describe("day15 2020", () => {
   describe("part2", () => {
     test("it should work for part 2 examples", () => {
       expect(part2("0,3,6")).toEqual(175594);
-      // expect(part2('1,3,2')).toEqual(2578);
-      // expect(part2('2,1,3')).toEqual(3544142);
-      // expect(part2('1,2,3')).toEqual(261214);
-      // expect(part2('2,3,1')).toEqual(6895259);
-      // expect(part2('3,2,1')).toEqual(18);
-      // expect(part2('3,1,2')).toEqual(362);
+      expect(part2("1,3,2")).toEqual(2578);
+      expect(part2("2,1,3")).toEqual(3544142);
+      expect(part2("1,2,3")).toEqual(261214);
+      expect(part2("2,3,1")).toEqual(6895259);
+      expect(part2("3,2,1")).toEqual(18);
+      expect(part2("3,1,2")).toEqual(362);
     });
 
     test("it should work for part 2 input", () => {

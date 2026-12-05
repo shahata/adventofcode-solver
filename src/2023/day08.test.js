@@ -18,6 +18,21 @@ describe("day08 2023", () => {
           ].join("\n"),
         ),
       ).toEqual(6);
+      expect(
+        part1(
+          [
+            "RL",
+            "",
+            "AAA = (BBB, CCC)",
+            "BBB = (DDD, EEE)",
+            "CCC = (ZZZ, GGG)",
+            "DDD = (DDD, DDD)",
+            "EEE = (EEE, EEE)",
+            "GGG = (GGG, GGG)",
+            "ZZZ = (ZZZ, ZZZ)",
+          ].join("\n"),
+        ),
+      ).toEqual(2);
     });
 
     test("it should work for part 1 input", () => {

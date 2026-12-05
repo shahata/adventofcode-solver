@@ -78,6 +78,20 @@ describe("day15 2018", () => {
           ].join("\n"),
         ),
       ).toEqual(18740);
+
+      expect(
+        part1(
+          [
+            "#######",
+            "#E..EG#",
+            "#.#G.E#",
+            "#E.##E#",
+            "#G..#.#",
+            "#..E#.#",
+            "#######",
+          ].join("\n"),
+        ),
+      ).toEqual(39514);
     });
 
     test("it should work for part 1 input", () => {

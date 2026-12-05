@@ -10,6 +10,7 @@ describe("day03 2017", () => {
       expect(part1("12")).toEqual(3);
       expect(part1("23")).toEqual(2);
       expect(part1("1024")).toEqual(31);
+      expect(part1("1")).toEqual(0);
     });
 
     test("it should work for part 1 input", () => {

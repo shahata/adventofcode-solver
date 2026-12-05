@@ -47,6 +47,14 @@ describe("day15 2017", () => {
           ),
         ),
       ).toEqual(309);
+      expect(
+        part2(
+          ["Generator A starts with 65", "Generator B starts with 8921"].join(
+            "\n",
+          ),
+          5,
+        ),
+      ).toEqual(0);
     });
 
     test("it should work for part 2 input", () => {

@@ -14,6 +14,14 @@ describe("day10 2023", () => {
       expect(
         part1(["7-F7-", ".FJ|7", "SJLL7", "|F--J", "LJ.LJ"].join("\n")),
       ).toEqual(8);
+
+      expect(
+        part1([".....", ".S-7.", ".|.|.", ".L-J.", "....."].join("\n")),
+      ).toEqual(4);
+
+      expect(
+        part1(["..F7.", ".FJ|.", "SJ.L7", "|F--J", "LJ..."].join("\n")),
+      ).toEqual(8);
     });
 
     test("it should work for part 1 input", () => {
