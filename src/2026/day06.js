@@ -21,7 +21,10 @@ function place(grid, connections, key, position) {
   connections[key].position = available[0];
 }
 
-function fillGrid(grid, connections, corners, frame, rotation) {
+function fillGrid(grid, connections, rotation) {
+  let keys = Object.keys(connections);
+  let corners = keys.filter(key => connections[key].to.length === 2);
+  let frame = keys.filter(key => connections[key].to.length <= 3);
   grid[0][0] = corners[rotation % 4];
   grid[0][1] = connections[grid[0][0]].to[Math.floor(rotation / 4)];
   connections[grid[0][0]].position = { x: 0, y: 0 };
@@ -54,12 +57,9 @@ function createGrid(input, rotation = 0) {
     addToConnections(connections, from, to);
     to.forEach(toNode => addToConnections(connections, toNode, [from]));
   });
-  let keys = Object.keys(connections);
-  let size = Math.sqrt(keys.length);
+  let size = Math.sqrt(Object.keys(connections).length);
   let grid = Array.from({ length: size }, () => Array(size).fill(null));
-  let corners = keys.filter(key => connections[key].to.length === 2);
-  let frame = keys.filter(key => connections[key].to.length <= 3);
-  fillGrid(grid, connections, corners, frame, rotation);
+  fillGrid(grid, connections, rotation);
   return { grid, connections };
 }
 
