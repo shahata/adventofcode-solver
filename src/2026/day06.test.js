@@ -13,11 +13,11 @@ describe("day06 2026", () => {
             "\n",
           ),
         ),
-      ).toEqual(6);
+      ).toEqual("6");
     });
 
     test("it should work for part 1 input", () => {
-      expect(part1(input)).toEqual(1024);
+      expect(part1(input)).toEqual("1024");
     });
   });
 
@@ -29,7 +29,7 @@ describe("day06 2026", () => {
             "\n",
           ),
           ["11,20", "10,22", "12,20"],
-          7,
+          "7",
         ),
       ).toEqual("12,22");
     });
