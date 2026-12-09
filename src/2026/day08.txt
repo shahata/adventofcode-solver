@@ -1,0 +1,4 @@
+Seed: bvkfpthd
+Password start: 1392
+Password length: 16
+
