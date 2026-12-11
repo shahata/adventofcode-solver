@@ -1,7 +1,6 @@
 function charAt(seed, p) {
-  let L = seed.length;
-  while (p >= L) {
-    let q = p - L;
+  while (p >= seed.length) {
+    let q = p - seed.length;
     let i = Math.floor((1 + Math.sqrt(1 + 8 * q)) / 2);
     while ((i * (i - 1)) / 2 > q) i--;
     while ((i * (i + 1)) / 2 <= q) i++;
