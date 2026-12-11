@@ -1,3 +1,5 @@
+import { gauss } from "../utils/gauss.js";
+
 // part 2: the rock (r) has to be where hailstone 0 is at some time t0, which
 // gives an equation with no t0 but with products of unknowns
 // (pyr vxr - pxr vyr). those are the same for every hailstone, so subtracting
@@ -31,20 +33,6 @@ function add(A, B, hails, n) {
   B.push(px0 * vz0 - pz0 * vx0 - pxN * vzN + pzN * vxN);
 }
 
-function det(m) {
-  if (m.length === 0) return 1n;
-  let [l, ...r] = m;
-  r = l.map((n, i) => n * det(r.map(row => row.toSpliced(i, 1))));
-  return r.reduce((a, b, i) => (i % 2 ? a - b : a + b), 0n);
-}
-
-// cramer's rule: the solution of A x = B is x[i] = det(Ai) / det(A), where
-// Ai is A with column i replaced by B
-function cramer(A, B) {
-  let detA = det(A);
-  return A.map((_, i) => det(A.map((r, j) => r.toSpliced(i, 1, B[j]))) / detA);
-}
-
 // 1) px1 + vx1 t1 = px2 + vx2 t2
 // 2) py1 + vy1 t1 = py2 + vy2 t2
 // 1) t1 vx1 - t2 vx2 = px2 - px1
@@ -61,10 +49,11 @@ export function part1(input, min = 2e14, max = 4e14) {
         [vy1, -vy2],
       ];
       let B = [px2 - px1, py2 - py1];
-      if (det(A) === 0n) continue; // parallel paths
+      let times = gauss(A, B);
+      if (times.includes(null)) continue; // parallel paths
       // BigInt division drops the fraction of t1 and t2, so x and y are off
       // by less than one step, which is nothing next to the size of the area
-      let [t1, t2] = cramer(A, B);
+      let [t1, t2] = times;
       let x = px1 + vx1 * t1;
       let y = py1 + vy1 * t1;
       if (t1 > 0 && t2 > 0 && x > min && x < max && y > min && y < max) {
@@ -80,7 +69,7 @@ export function part2(input) {
   let A = [];
   let B = [];
   for (let i = 1; i <= 3; i++) add(A, B, hails, i);
-  let [pxr, pyr, pzr] = cramer(A, B);
+  let [pxr, pyr, pzr] = gauss(A, B);
   return pxr + pyr + pzr;
 }
 

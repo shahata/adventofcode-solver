@@ -1,69 +1,56 @@
+import { gauss } from "../utils/gauss.js";
+
 // Every line is a linear equation over the locations' coordinates, written as
 // { terms: { name: coefficient }, value: [x, y] }, meaning that
-// sum(coefficient * location) = value.
+// sum(coefficient * location) = value. (BigInt, as the gauss helper needs.)
 function parseEquation(line) {
   let match = line.match(/^(\S+) is at (-?\d+),(-?\d+)$/);
   if (match) {
     let [, name, x, y] = match;
-    return { terms: { [name]: 1 }, value: [+x, +y] };
+    return { terms: { [name]: 1n }, value: [BigInt(x), BigInt(y)] };
   }
 
   match = line.match(/^(\S+) is ([+-]\d+),([+-]\d+) from (\S+)$/);
   if (match) {
     let [, name, dx, dy, from] = match;
-    return { terms: { [name]: 1, [from]: -1 }, value: [+dx, +dy] };
+    return {
+      terms: { [name]: 1n, [from]: -1n },
+      value: [BigInt(dx), BigInt(dy)],
+    };
   }
 
   // name = (first + second) / 2, so 2 * name - first - second = 0
   let [, name, first, second] = line.match(
     /^(\S+) is between (\S+) and (\S+)$/,
   );
-  return { terms: { [name]: 2, [first]: -1, [second]: -1 }, value: [0, 0] };
+  return {
+    terms: { [name]: 2n, [first]: -1n, [second]: -1n },
+    value: [0n, 0n],
+  };
 }
 
-const isZero = n => Math.abs(n) < 1e-9;
-
-// equation /= divisor
-function divide(equation, divisor) {
-  for (let name in equation.terms) equation.terms[name] /= divisor;
-  equation.value = equation.value.map(v => v / divisor);
-}
-
-// equation -= factor * other
-function subtract(equation, other, factor) {
-  for (let name in other.terms) {
-    let coefficient = (equation.terms[name] || 0) - factor * other.terms[name];
-    if (isZero(coefficient)) delete equation.terms[name];
-    else equation.terms[name] = coefficient;
-  }
-  equation.value = equation.value.map((v, i) => v - factor * other.value[i]);
-}
-
-// Gauss-Jordan elimination. Some locations are only determined by several
-// equations together, never by one equation alone, so we need all of them.
+// Some locations are only determined by several equations together, never by
+// one equation alone, so we need to solve all of them as one system. Many
+// locations are not determined at all, but the target always is.
 function solve(input, target) {
-  let unused = input.split("\n").map(parseEquation);
-  let solved = [];
-  let names = new Set(unused.flatMap(equation => Object.keys(equation.terms)));
+  let equations = input.split("\n").map(parseEquation);
+  let names = [...new Set(equations.flatMap(e => Object.keys(e.terms)))];
 
-  for (let name of names) {
-    let index = unused.findIndex(equation => name in equation.terms);
-    if (index === -1) continue;
-
-    // Use this equation to define `name`, and remove `name` from all others.
-    let [pivot] = unused.splice(index, 1);
-    divide(pivot, pivot.terms[name]);
-    for (let equation of [...unused, ...solved]) {
-      if (name in equation.terms) {
-        subtract(equation, pivot, equation.terms[name]);
-      }
-    }
-    solved.push(pivot);
+  // The x and the y of a location are separate unknowns (all the x's first,
+  // then all the y's), and every equation is really two: one over the x's
+  // and one over the y's.
+  let A = [];
+  let B = [];
+  for (let { terms, value } of equations) {
+    let coefficients = names.map(name => terms[name] ?? 0n);
+    let zeros = names.map(() => 0n);
+    A.push([...coefficients, ...zeros], [...zeros, ...coefficients]);
+    B.push(...value);
   }
 
-  // The target is determined once its equation mentions no other location.
-  let equation = solved.find(e => Object.keys(e.terms).join() === target);
-  return equation.value.map(Math.round).join(",");
+  let solution = gauss(A, B);
+  let index = names.indexOf(target);
+  return `${solution[index]},${solution[index + names.length]}`;
 }
 
 export function part1(input) {
