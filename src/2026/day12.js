@@ -5,59 +5,9 @@ const sides = {
   right: { dy: 0, dx: 1, facing: "left" },
 };
 
-// steps from a door of a mundane room to each of its other doors
-function distances(mundane, start) {
-  let queue = [{ ...start, distance: 0 }];
-  let visited = new Set([`${start.y},${start.x}`]);
-  let result = {};
-  while (queue.length > 0) {
-    let { y, x, distance } = queue.shift();
-    for (let { dy, dx } of Object.values(sides)) {
-      let ny = y + dy;
-      let nx = x + dx;
-      if (mundane[ny]?.[nx] === ".") {
-        let key = `${ny},${nx}`;
-        if (visited.has(key)) continue;
-        visited.add(key);
-        if (nx === 0) {
-          result.left = distance + 1;
-          continue;
-        } else if (nx === mundane[0].length - 1) {
-          result.right = distance + 1;
-          continue;
-        } else if (ny === 0) {
-          result.top = distance + 1;
-          continue;
-        } else if (ny === mundane.length - 1) {
-          result.bottom = distance + 1;
-          continue;
-        }
-        queue.push({ y: ny, x: nx, distance: distance + 1 });
-      }
-    }
-  }
-  return result;
-}
-
-function parseMundane(mundane) {
-  let last = mundane.length - 1;
-  return {
-    top: distances(mundane, { y: 0, x: mundane[0].indexOf(".") }),
-    bottom: distances(mundane, { y: last, x: mundane[last].indexOf(".") }),
-    left: distances(mundane, {
-      y: mundane.findIndex(row => row[0] === "."),
-      x: 0,
-    }),
-    right: distances(mundane, {
-      y: mundane.findIndex(row => row[last] === "."),
-      x: last,
-    }),
-  };
-}
-
-// steps from a door of a recursive room to each of its other doors, where
-// `below` holds the door distances of every room it is made of.
-// the only doors of a recursive room are those of the middle room of each side
+// steps from a door of a room to each of its other doors, where `below` holds
+// the door distances of everything the room is made of.
+// the only doors of a room are in the middle of each side
 function expand(recursive, below, start) {
   let last = recursive.length - 1;
   let middle = last / 2;
@@ -111,18 +61,24 @@ export function part1(input, levels = 8) {
       mundane: mundane.split("\n"),
     };
   });
-  let current = {};
-  for (let name in rooms) current[name] = parseMundane(rooms[name].mundane);
-  for (let i = 0; i <= levels; i++) {
+  // an empty space is like a room whose doors are zero steps apart
+  let space = { top: 0, bottom: 0, left: 0, right: 0 };
+  let cells = {
+    ".": { top: space, bottom: space, left: space, right: space },
+    "#": { top: {}, bottom: {}, left: {}, right: {} },
+  };
+  let build = (type, below) => {
     let next = {};
     for (let name in rooms) {
       next[name] = {};
       for (let side in sides) {
-        next[name][side] = expand(rooms[name].recursive, current, side);
+        next[name][side] = expand(rooms[name][type], below, side);
       }
     }
-    current = next;
-  }
+    return next;
+  };
+  let current = build("mundane", cells);
+  for (let i = 0; i <= levels; i++) current = build("recursive", current);
   return current.T.left.right;
 }
 
