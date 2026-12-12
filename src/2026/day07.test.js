@@ -29,10 +29,6 @@ describe("day07 2026", () => {
   });
 
   describe("part2", () => {
-    test("it should work for part 2 examples", () => {
-      // expect(part2(paste)).toEqual(paste);
-    });
-
     test("it should work for part 2 input", () => {
       expect(part2(input)).toEqual("10292,14807");
     });
