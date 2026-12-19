@@ -27,7 +27,7 @@
     "@playwright/browser-chromium": "^1.65.1",
     "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.14.0",
     "http-server": "^14.1.1",
